@@ -1,0 +1,303 @@
+{
+  "presets": {
+    "basic": {
+      "name": "Đồ thị vô hướng cơ bản (6 đỉnh)",
+      "directed": false,
+      "weighted": true,
+      "nodes": [
+        { "id": "A", "label": "A", "rx": 0.18, "ry": 0.30 },
+        { "id": "B", "label": "B", "rx": 0.48, "ry": 0.16 },
+        { "id": "C", "label": "C", "rx": 0.80, "ry": 0.30 },
+        { "id": "D", "label": "D", "rx": 0.20, "ry": 0.74 },
+        { "id": "E", "label": "E", "rx": 0.50, "ry": 0.62 },
+        { "id": "F", "label": "F", "rx": 0.80, "ry": 0.74 }
+      ],
+      "edges": [
+        { "id": "e1", "from": "A", "to": "B", "weight": 4 },
+        { "id": "e2", "from": "A", "to": "D", "weight": 2 },
+        { "id": "e3", "from": "B", "to": "C", "weight": 6 },
+        { "id": "e4", "from": "B", "to": "E", "weight": 3 },
+        { "id": "e5", "from": "D", "to": "E", "weight": 5 },
+        { "id": "e6", "from": "E", "to": "C", "weight": 1 },
+        { "id": "e7", "from": "E", "to": "F", "weight": 7 },
+        { "id": "e8", "from": "C", "to": "F", "weight": 4 }
+      ]
+    },
+    "weighted-dag": {
+      "name": "Đồ thị có hướng trọng số (Dijkstra / Floyd)",
+      "directed": true,
+      "weighted": true,
+      "nodes": [
+        { "id": "S", "label": "S", "rx": 0.14, "ry": 0.50 },
+        { "id": "A", "label": "A", "rx": 0.38, "ry": 0.22 },
+        { "id": "B", "label": "B", "rx": 0.38, "ry": 0.78 },
+        { "id": "C", "label": "C", "rx": 0.65, "ry": 0.24 },
+        { "id": "D", "label": "D", "rx": 0.65, "ry": 0.76 },
+        { "id": "T", "label": "T", "rx": 0.86, "ry": 0.50 }
+      ],
+      "edges": [
+        { "id": "d1", "from": "S", "to": "A", "weight": 6 },
+        { "id": "d2", "from": "S", "to": "B", "weight": 3 },
+        { "id": "d3", "from": "B", "to": "A", "weight": 2 },
+        { "id": "d4", "from": "A", "to": "C", "weight": 4 },
+        { "id": "d5", "from": "B", "to": "D", "weight": 7 },
+        { "id": "d6", "from": "C", "to": "D", "weight": 1 },
+        { "id": "d7", "from": "C", "to": "T", "weight": 5 },
+        { "id": "d8", "from": "D", "to": "T", "weight": 2 }
+      ]
+    },
+    "negative-edge": {
+      "name": "Đồ thị có trọng số âm (Bellman-Ford)",
+      "directed": true,
+      "weighted": true,
+      "nodes": [
+        { "id": "A", "label": "A", "rx": 0.16, "ry": 0.50 },
+        { "id": "B", "label": "B", "rx": 0.42, "ry": 0.22 },
+        { "id": "C", "label": "C", "rx": 0.42, "ry": 0.78 },
+        { "id": "D", "label": "D", "rx": 0.70, "ry": 0.24 },
+        { "id": "E", "label": "E", "rx": 0.84, "ry": 0.66 }
+      ],
+      "edges": [
+        { "id": "n1", "from": "A", "to": "B", "weight": 6 },
+        { "id": "n2", "from": "A", "to": "C", "weight": 7 },
+        { "id": "n3", "from": "B", "to": "C", "weight": 8 },
+        { "id": "n4", "from": "B", "to": "D", "weight": 5 },
+        { "id": "n5", "from": "D", "to": "B", "weight": -2 },
+        { "id": "n6", "from": "C", "to": "D", "weight": -3 },
+        { "id": "n7", "from": "C", "to": "E", "weight": 9 },
+        { "id": "n8", "from": "D", "to": "E", "weight": 4 }
+      ]
+    },
+    "euler-cycle": {
+      "name": "Đồ thị có Chu trình Euler (bậc chẵn)",
+      "directed": false,
+      "weighted": false,
+      "nodes": [
+        { "id": "A", "label": "A", "rx": 0.24, "ry": 0.24 },
+        { "id": "B", "label": "B", "rx": 0.74, "ry": 0.24 },
+        { "id": "C", "label": "C", "rx": 0.50, "ry": 0.50 },
+        { "id": "D", "label": "D", "rx": 0.24, "ry": 0.78 },
+        { "id": "E", "label": "E", "rx": 0.74, "ry": 0.78 }
+      ],
+      "edges": [
+        { "id": "eu1", "from": "A", "to": "B", "weight": 1 },
+        { "id": "eu2", "from": "A", "to": "C", "weight": 1 },
+        { "id": "eu3", "from": "B", "to": "C", "weight": 1 },
+        { "id": "eu4", "from": "C", "to": "D", "weight": 1 },
+        { "id": "eu5", "from": "C", "to": "E", "weight": 1 },
+        { "id": "eu6", "from": "D", "to": "E", "weight": 1 }
+      ]
+    },
+    "bipartite": {
+      "name": "Đồ thị 2 phía (Bipartite Graph)",
+      "directed": false,
+      "weighted": false,
+      "nodes": [
+        { "id": "U1", "label": "U1", "rx": 0.26, "ry": 0.22 },
+        { "id": "U2", "label": "U2", "rx": 0.26, "ry": 0.50 },
+        { "id": "U3", "label": "U3", "rx": 0.26, "ry": 0.78 },
+        { "id": "V1", "label": "V1", "rx": 0.74, "ry": 0.22 },
+        { "id": "V2", "label": "V2", "rx": 0.74, "ry": 0.50 },
+        { "id": "V3", "label": "V3", "rx": 0.74, "ry": 0.78 }
+      ],
+      "edges": [
+        { "id": "b1", "from": "U1", "to": "V1", "weight": 1 },
+        { "id": "b2", "from": "U1", "to": "V2", "weight": 1 },
+        { "id": "b3", "from": "U2", "to": "V2", "weight": 1 },
+        { "id": "b4", "from": "U2", "to": "V3", "weight": 1 },
+        { "id": "b5", "from": "U3", "to": "V1", "weight": 1 },
+        { "id": "b6", "from": "U3", "to": "V3", "weight": 1 }
+      ]
+    },
+    "flow-network": {
+      "name": "Mạng luồng (Flow Network S → T)",
+      "directed": true,
+      "weighted": true,
+      "nodes": [
+        { "id": "S", "label": "S", "rx": 0.14, "ry": 0.50 },
+        { "id": "A", "label": "A", "rx": 0.38, "ry": 0.22 },
+        { "id": "B", "label": "B", "rx": 0.38, "ry": 0.78 },
+        { "id": "C", "label": "C", "rx": 0.64, "ry": 0.22 },
+        { "id": "D", "label": "D", "rx": 0.64, "ry": 0.78 },
+        { "id": "T", "label": "T", "rx": 0.86, "ry": 0.50 }
+      ],
+      "edges": [
+        { "id": "f1", "from": "S", "to": "A", "weight": 16 },
+        { "id": "f2", "from": "S", "to": "B", "weight": 13 },
+        { "id": "f3", "from": "A", "to": "C", "weight": 12 },
+        { "id": "f4", "from": "B", "to": "A", "weight": 4 },
+        { "id": "f5", "from": "B", "to": "D", "weight": 14 },
+        { "id": "f6", "from": "C", "to": "B", "weight": 9 },
+        { "id": "f7", "from": "D", "to": "C", "weight": 7 },
+        { "id": "f8", "from": "C", "to": "T", "weight": 20 },
+        { "id": "f9", "from": "D", "to": "T", "weight": 4 }
+      ]
+    }
+  },
+  "modules": {
+    "representation": {
+      "title": "Biểu diễn đồ thị (Graph Representation)",
+      "summary": "Đồ thị G = (V, E) thường được lưu trữ bằng hai cấu trúc chính: Ma trận kề (Adjacency Matrix) tốn O(|V|²) bộ nhớ nhưng kiểm tra cạnh (u, v) trong O(1), và Danh sách kề (Adjacency List) tốn O(|V| + |E|), tối ưu cho đồ thị thưa (Sparse Graph).",
+      "keyPoints": [
+        "Đồ thị vô hướng (Undirected Graph): Ma trận kề đối xứng A[u][v] = A[v][u].",
+        "Đồ thị có hướng (Directed Graph): A[u][v] biểu diễn cung đi từ u đến v; bậc vào (in-degree) khác bậc ra (out-degree).",
+        "Đồ thị có trọng số (Weighted Graph): Ô A[u][v] lưu trọng số w(u, v) thay vì giá trị 0/1."
+      ],
+      "pseudocode": [
+        "Khởi tạo Matrix[V][V] = 0, AdjList[u] = []",
+        "for mỗi cạnh (u, v, w) thuộc E:",
+        "    Matrix[u][v] = (có trọng số ? w : 1)",
+        "    AdjList[u].append((v, w))",
+        "    if đồ thị VÔ HƯỚNG:",
+        "        Matrix[v][u] = Matrix[u][v]",
+        "        AdjList[v].append((u, w))"
+      ],
+      "defaultPreset": "basic",
+      "presets": ["basic", "weighted-dag", "bipartite"]
+    },
+    "traversal": {
+      "title": "Duyệt đồ thị BFS & DFS (Graph Traversal)",
+      "summary": "Duyệt đồ thị giúp thăm toàn bộ các đỉnh liên thông từ đỉnh nguồn s. BFS (Breadth-First Search) dùng Hàng đợi (Queue — FIFO) để loang theo từng mức và tìm đường đi ít cạnh nhất; DFS (Depth-First Search) dùng Ngăn xếp (Stack — LIFO) hoặc đệ quy để đi sâu hết nhánh rồi quay lui (Backtracking).",
+      "keyPoints": [
+        "Độ phức tạp thời gian của cả BFS và DFS là O(|V| + |E|) khi dùng Danh sách kề.",
+        "BFS ứng dụng tìm đường đi ngắn nhất không trọng số, kiểm tra đồ thị 2 phía.",
+        "DFS ứng dụng phát hiện chu trình, sắp xếp Topo (Topological Sort), tìm thành phần liên thông mạnh."
+      ],
+      "pseudocodeBfs": [
+        "Queue Q = [start]; Visited = {start}",
+        "while Q không rỗng:",
+        "    u = Q.dequeue()  // lấy đỉnh đầu hàng đợi",
+        "    for mỗi đỉnh kề v của u:",
+        "        if v chưa thuộc Visited:",
+        "            Visited.add(v); Q.enqueue(v)"
+      ],
+      "pseudocodeDfs": [
+        "Stack S = [start]; Visited = {}",
+        "while S không rỗng:",
+        "    u = S.pop()  // lấy đỉnh trên đỉnh ngăn xếp",
+        "    if u chưa thuộc Visited:",
+        "        Visited.add(u)",
+        "        for mỗi đỉnh kề v của u: if v ∉ Visited → S.push(v)"
+      ],
+      "defaultPreset": "basic",
+      "presets": ["basic", "weighted-dag", "bipartite"]
+    },
+    "shortest-path": {
+      "title": "Đường đi ngắn nhất (Shortest Path)",
+      "summary": "Bài toán tìm đường đi có tổng trọng số nhỏ nhất giữa các đỉnh, dựa trên phép giãn cạnh (Edge Relaxation): nếu dist[u] + w(u, v) < dist[v] thì cập nhật dist[v] và parent[v] = u.",
+      "keyPoints": [
+        "Dijkstra (O((V+E) log V)): Tham lam chọn đỉnh chưa chốt có dist nhỏ nhất; yêu cầu trọng số KHÔNG ÂM.",
+        "Bellman-Ford (O(V·E)): Lặp |V|-1 lần giãn toàn bộ cạnh; xử lý được cạnh trọng số âm và phát hiện chu trình âm (Negative Cycle).",
+        "Floyd-Warshall (O(V³)): Quy hoạch động tìm đường đi ngắn nhất giữa MỌI cặp đỉnh thông qua đỉnh trung gian k."
+      ],
+      "pseudocodeDijkstra": [
+        "Khởi tạo dist[*] = ∞, dist[s] = 0, parent[*] = null",
+        "while còn đỉnh chưa chốt:",
+        "    u = đỉnh chưa chốt có dist[u] nhỏ nhất; chốt u",
+        "    for mỗi cạnh (u, v, w):",
+        "        if dist[u] + w < dist[v]:  // Relaxation",
+        "            dist[v] = dist[u] + w; parent[v] = u"
+      ],
+      "pseudocodeBellman": [
+        "Khởi tạo dist[*] = ∞, dist[s] = 0, parent[*] = null",
+        "for i = 1 đến |V| - 1:",
+        "    for mỗi cạnh (u, v, w) trong E:",
+        "        if dist[u] + w < dist[v]:",
+        "            dist[v] = dist[u] + w; parent[v] = u",
+        "Kiểm tra lần thứ |V|: nếu còn giãn được → Có chu trình âm!"
+      ],
+      "pseudocodeFloyd": [
+        "Khởi tạo ma trận D[i][j] = w(i, j), D[i][i] = 0",
+        "for k = 0 đến |V| - 1:  // đỉnh trung gian k",
+        "    for i = 0 đến |V| - 1:",
+        "        for j = 0 đến |V| - 1:",
+        "            if D[i][k] + D[k][j] < D[i][j]:",
+        "                D[i][j] = D[i][k] + D[k][j]"
+      ],
+      "defaultPreset": "weighted-dag",
+      "presets": ["weighted-dag", "negative-edge", "basic"]
+    },
+    "mst": {
+      "title": "Cây khung nhỏ nhất (Minimum Spanning Tree)",
+      "summary": "Với đồ thị vô hướng liên thông có trọng số G = (V, E), Cây khung nhỏ nhất (MST) là tập con gồm đúng |V| - 1 cạnh nối tất cả các đỉnh, không chứa chu trình và có tổng trọng số nhỏ nhất.",
+      "keyPoints": [
+        "Thuật toán Prim: Mở rộng cây khung từ một đỉnh gốc, mỗi bước chọn cạnh nhẹ nhất nối đỉnh trong cây với đỉnh ngoài cây.",
+        "Thuật toán Kruskal: Sắp xếp toàn bộ cạnh tăng dần theo trọng số; dùng Disjoint Set (Union-Find) để loại bỏ cạnh tạo chu trình.",
+        "Độ phức tạp Kruskal là O(E log E), rất hiệu quả trên đồ thị thưa."
+      ],
+      "pseudocodePrim": [
+        "T = {start}, MST = []",
+        "while |T| < |V|:",
+        "    Chọn cạnh (u, v) nhỏ nhất với u ∈ T, v ∉ T",
+        "    if không còn cạnh → đồ thị không liên thông, dừng",
+        "    Thêm v vào T, thêm (u, v) vào MST"
+      ],
+      "pseudocodeKruskal": [
+        "Sắp xếp các cạnh E tăng dần theo trọng số",
+        "Khởi tạo Disjoint Set: mỗi đỉnh là 1 tập riêng",
+        "for mỗi cạnh (u, v, w) đã sắp xếp:",
+        "    if Find(u) ≠ Find(v):  // không tạo chu trình",
+        "        Union(u, v); thêm (u, v) vào MST",
+        "    else: Loại bỏ cạnh (tạo chu trình!)"
+      ],
+      "defaultPreset": "basic",
+      "presets": ["basic", "euler-cycle"]
+    },
+    "euler-hamilton": {
+      "title": "Euler, Hamilton & Đồ thị 2 phía",
+      "summary": "Ba bài toán kinh điển về cấu trúc đồ thị: đi qua mỗi cạnh đúng 1 lần (Euler), đi qua mỗi đỉnh đúng 1 lần (Hamilton), và phân hoạch tập đỉnh thành 2 nhóm không có cạnh nội bộ (Bipartite).",
+      "keyPoints": [
+        "Chu trình Euler (vô hướng liên thông): Mọi đỉnh có bậc chẵn. Đường đi Euler: Có đúng 0 hoặc 2 đỉnh bậc lẻ (thuật toán Hierholzer).",
+        "Chu trình/Đường đi Hamilton: Bài toán NP-Complete, giải bằng quay lui (Backtracking) trên đồ thị nhỏ.",
+        "Đồ thị 2 phía (Bipartite Graph): Tương đương với việc tô được bằng 2 màu (BFS 2-coloring) và không chứa chu trình độ dài lẻ."
+      ],
+      "pseudocodeEuler": [
+        "Kiểm tra điều kiện bậc (0 hoặc 2 đỉnh bậc lẻ)",
+        "Stack S = [start], Circuit = []",
+        "while S không rỗng:",
+        "    if đỉnh u = S.top() còn cạnh chưa đi:",
+        "        Chọn cạnh (u, v), đánh dấu đã đi, S.push(v)",
+        "    else: Circuit.append(S.pop())"
+      ],
+      "pseudocodeHamilton": [
+        "Path = [start], Visited = {start}",
+        "function Backtrack(u):",
+        "    if |Path| == |V|: kiểm tra cạnh đóng chu trình về start",
+        "    for mỗi đỉnh kề v chưa thăm của u:",
+        "        Thêm v vào Path → đệ quy Backtrack(v)",
+        "        Nếu bế tắc → quay lui (Backtrack), bỏ v"
+      ],
+      "pseudocodeBipartite": [
+        "Khởi tạo Color[*] = null cho mọi đỉnh",
+        "for mỗi đỉnh chưa tô màu s:",
+        "    Color[s] = Nhóm A; Queue Q = [s]",
+        "    while Q không rỗng: lấy u = Q.dequeue()",
+        "        for mỗi kề v của u:",
+        "            if Color[v] == null → tô màu ngược u, Q.enqueue(v)",
+        "            else if Color[v] == Color[u] → Xung đột! Không phải 2 phía"
+      ],
+      "defaultPreset": "euler-cycle",
+      "presets": ["euler-cycle", "bipartite", "basic"]
+    },
+    "max-flow": {
+      "title": "Luồng cực đại (Max Flow — Ford-Fulkerson / Edmonds-Karp)",
+      "summary": "Tìm lượng luồng lớn nhất có thể truyền từ đỉnh nguồn s (Source) tới đỉnh đích t (Sink) sao cho không vượt quá khả năng thông qua (Capacity) của mỗi cạnh và bảo toàn luồng tại các đỉnh trung gian.",
+      "keyPoints": [
+        "Edmonds-Karp dùng BFS để tìm đường tăng luồng (Augmenting Path) ít cạnh nhất trên mạng thặng dư (Residual Network).",
+        "Độ rộng nút cổ chai (Bottleneck) Δ = min(capacity - flow) dọc theo đường tăng luồng.",
+        "Định lý Max-Flow Min-Cut: Giá trị luồng cực đại luôn bằng dung lượng lát cắt hẹp nhất (Minimum Cut) tách s và t."
+      ],
+      "pseudocode": [
+        "Khởi tạo flow(u, v) = 0 với mọi cạnh; MaxFlow = 0",
+        "while BFS tìm thấy đường tăng luồng P từ S → T trên mạng thặng dư:",
+        "    Δ = min residual_capacity(e) với e ∈ P  // Bottleneck",
+        "    for mỗi cạnh (u, v) trên đường P:",
+        "        flow(u, v) += Δ; flow(v, u) -= Δ",
+        "    MaxFlow += Δ",
+        "Kết thúc: Không còn đường tăng luồng → trả về MaxFlow"
+      ],
+      "defaultPreset": "flow-network",
+      "presets": ["flow-network", "weighted-dag"]
+    }
+  }
+}

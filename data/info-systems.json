@@ -1,0 +1,205 @@
+{
+  "modules": {
+    "is-pyramid": {
+      "title": "Phân cấp Hệ thống Thông tin (IS Pyramid)",
+      "summary": "Trong tổ chức doanh nghiệp, Hệ thống thông tin được phân làm 4 tầng từ tác nghiệp đến chiến lược: TPS thu thập giao dịch hằng ngày, MIS tổng hợp thành báo cáo định kỳ, DSS phân tích mô phỏng kịch bản (What-If), và ESS cung cấp bảng điều khiển (Executive Dashboard) cho lãnh đạo cấp cao.",
+      "levels": [
+        {
+          "id": "ESS",
+          "name": "ESS — Hệ hỗ trợ điều hành (Executive Support System)",
+          "audience": "Ban giám đốc / Lãnh đạo cấp cao (Senior Management)",
+          "input": "KPI tổng hợp từ MIS/DSS & dữ liệu thị trường bên ngoài",
+          "output": "Xu hướng chiến lược 3–5 năm, cảnh báo mục tiêu doanh thu",
+          "color": "#c084fc"
+        },
+        {
+          "id": "DSS",
+          "name": "DSS — Hệ hỗ trợ ra quyết định (Decision Support System)",
+          "audience": "Quản lý cấp trung & Chuyên viên phân tích",
+          "input": "Dữ liệu bán hàng từ TPS/MIS + mô hình dự báo",
+          "output": "Phân tích What-If, đề xuất điều chỉnh giá / nhập kho",
+          "color": "#38bdf8"
+        },
+        {
+          "id": "MIS",
+          "name": "MIS — Hệ thống thông tin quản lý (Management Information System)",
+          "audience": "Quản lý cấp trung (Middle Management)",
+          "input": "Dữ liệu giao dịch chuẩn hóa từ tầng TPS",
+          "output": "Báo cáo doanh thu ngày/tuần, cảnh báo tồn kho định kỳ",
+          "color": "#34d399"
+        },
+        {
+          "id": "TPS",
+          "name": "TPS — Hệ xử lý giao dịch (Transaction Processing System)",
+          "audience": "Nhân viên tác nghiệp (Thu ngân, Kho, Bán hàng)",
+          "input": "Sự kiện giao dịch trực tiếp (hóa đơn bán lẻ, xuất kho)",
+          "output": "Biên lai, cập nhật CSDL giao dịch theo thời gian thực",
+          "color": "#f59e0b"
+        }
+      ],
+      "sampleTransactions": [
+        { "id": "hd-laptop", "label": "Bán 3 Laptop Pro (Chi nhánh HCM)", "product": "Laptop Pro 14", "qty": 3, "unitPrice": 24000000, "branch": "TP.HCM" },
+        { "id": "hd-phone", "label": "Bán 12 Điện thoại X (Chi nhánh HN)", "product": "Smartphone X", "qty": 12, "unitPrice": 11500000, "branch": "Hà Nội" },
+        { "id": "hd-acc", "label": "Bán 45 Tai nghe ANC (Đà Nẵng)", "product": "Tai nghe ANC", "qty": 45, "unitPrice": 2800000, "branch": "Đà Nẵng" }
+      ],
+      "pseudocode": [
+        "1. [TPS] Ghi nhận giao dịch bán hàng → Lưu CSDL & trừ tồn kho",
+        "2. [MIS] Tổng hợp dữ liệu TPS → Cập nhật báo cáo doanh thu & tồn kho",
+        "3. [DSS] Chạy mô hình What-If → Đề xuất đặt hàng / khuyến mãi tối ưu",
+        "4. [ESS] Cập nhật KPI chiến lược → Hiển thị Dashboard cho Ban giám đốc"
+      ]
+    },
+    "sdlc-sim": {
+      "title": "Vòng đời phát triển hệ thống (SDLC Models)",
+      "summary": "SDLC (Systems Development Life Cycle) định nghĩa quy trình xây dựng và bảo trì hệ thống thông tin. Tùy mức độ ổn định của yêu cầu và rủi ro dự án mà tổ chức lựa chọn mô hình Thác nước (Waterfall), Linh hoạt (Agile/Scrum) hay Xoắn ốc (Spiral).",
+      "models": {
+        "waterfall": {
+          "name": "Mô hình Thác nước (Waterfall)",
+          "bestFor": "Dự án yêu cầu rõ ràng, ít thay đổi, quy chuẩn chặt chẽ (hệ thống chính phủ, ngân hàng lõi).",
+          "pros": ["Dễ quản lý tiến độ theo mốc (Milestone)", "Tài liệu đầy đủ, rõ ràng ở từng pha"],
+          "cons": ["Khó quay lại sửa yêu cầu ở giai đoạn muộn", "Khách hàng chỉ thấy sản phẩm ở cuối dự án"],
+          "phases": [
+            { "name": "1. Khảo sát & Lập kế hoạch", "en": "Planning", "deliverable": "Báo cáo khả thi (Feasibility Study), Kế hoạch dự án", "detail": "Xác định phạm vi bài toán, ngân sách, lịch trình và tính khả thi kỹ thuật — kinh tế." },
+            { "name": "2. Phân tích yêu cầu", "en": "Requirements Analysis", "deliverable": "Tài liệu đặc tả yêu cầu (SRS), DFD, Use Case", "detail": "Thu thập yêu cầu chức năng và phi chức năng từ người dùng nghiệp vụ, khóa phạm vi." },
+            { "name": "3. Thiết kế hệ thống", "en": "System Design", "deliverable": "Sơ đồ kiến trúc, ERD/CSDL, Wireframe giao diện", "detail": "Thiết kế kiến trúc phần mềm, lược đồ cơ sở dữ liệu chuẩn hóa và giao diện chi tiết." },
+            { "name": "4. Lập trình & Tích hợp", "en": "Implementation", "deliverable": "Mã nguồn (Source Code), Unit Test", "detail": "Lập trình viên hiện thực hóa các module theo đúng bản thiết kế kỹ thuật." },
+            { "name": "5. Kiểm thử hệ thống", "en": "Testing", "deliverable": "Báo cáo kiểm thử (Test Report), UAT Sign-off", "detail": "Kiểm thử tích hợp, kiểm thử hệ thống và nghiệm thu người dùng trước khi phát hành." },
+            { "name": "6. Triển khai & Bảo trì", "en": "Deployment & Maintenance", "deliverable": "Hệ thống Production, Tài liệu vận hành", "detail": "Đưa hệ thống vào vận hành thực tế, sửa lỗi phát sinh và nâng cấp định kỳ." }
+          ]
+        },
+        "agile": {
+          "name": "Mô hình Linh hoạt (Agile / Scrum)",
+          "bestFor": "Sản phẩm số, startup, thương mại điện tử có yêu cầu biến động nhanh và cần phản hồi sớm.",
+          "pros": ["Thích ứng nhanh với thay đổi yêu cầu", "Bàn giao giá trị sớm sau mỗi Sprint (2–4 tuần)"],
+          "cons": ["Khó ước lượng tổng chi phí cố định từ đầu", "Đòi hỏi khách hàng tham gia phản hồi liên tục"],
+          "phases": [
+            { "name": "1. Product Backlog", "en": "Backlog Grooming", "deliverable": "Danh sách User Story xếp ưu tiên", "detail": "Product Owner thu thập và sắp xếp các tính năng theo giá trị kinh doanh cao nhất." },
+            { "name": "2. Lập kế hoạch Sprint", "en": "Sprint Planning", "deliverable": "Sprint Backlog & Sprint Goal", "detail": "Đội phát triển chọn các hạng mục khả thi để hoàn thành trong 2 tuần." },
+            { "name": "3. Phát triển & Daily Scrum", "en": "Iterative Build", "deliverable": "Mã nguồn tích hợp liên tục (CI/CD)", "detail": "Phát triển, kiểm thử tự động song song và họp đứng 15 phút mỗi ngày để gỡ vướng." },
+            { "name": "4. Sprint Review (Demo)", "en": "Increment Demo", "deliverable": "Sản phẩm chạy được (Working Increment)", "detail": "Trình diễn tính năng hoàn thiện cho khách hàng dùng thử và ghi nhận góp ý ngay." },
+            { "name": "5. Sprint Retrospective", "en": "Process Improvement", "deliverable": "Kế hoạch cải tiến cho Sprint kế tiếp", "detail": "Đội ngũ đánh giá quy trình làm việc, tối ưu năng suất rồi lặp lại vòng Sprint mới." }
+          ]
+        },
+        "spiral": {
+          "name": "Mô hình Xoắn ốc (Spiral)",
+          "bestFor": "Hệ thống quy mô lớn, độ phức tạp cao, yêu cầu quản trị rủi ro nghiêm ngặt (y tế, hàng không).",
+          "pros": ["Phát hiện và giảm thiểu rủi ro ngay từ vòng đầu", "Kết hợp ưu điểm của Prototype và kiểm soát chặt chẽ"],
+          "cons": ["Chi phí cao, cần chuyên gia đánh giá rủi ro", "Không phù hợp cho dự án nhỏ, ngân sách hạn hẹp"],
+          "phases": [
+            { "name": "Góc 1: Xác định mục tiêu", "en": "Objectives & Constraints", "deliverable": "Mục tiêu vòng lặp & phương án thay thế", "detail": "Xác định mục tiêu, ràng buộc kỹ thuật và các phương án triển khai cho vòng xoắn hiện tại." },
+            { "name": "Góc 2: Phân tích rủi ro", "en": "Risk Analysis & Prototype", "deliverable": "Bảng đánh giá rủi ro & Bản mẫu (Prototype)", "detail": "Nhận diện rủi ro lớn nhất (hiệu năng, bảo mật, công nghệ) và dựng Prototype để kiểm chứng." },
+            { "name": "Góc 3: Phát triển & Kiểm chứng", "en": "Develop & Verify", "deliverable": "Phiên bản hệ thống đã kiểm thử", "detail": "Thiết kế, lập trình và kiểm thử các thành phần chính của vòng lặp dựa trên Prototype đã duyệt." },
+            { "name": "Góc 4: Đánh giá & Lập kế hoạch vòng tới", "en": "Review & Plan Next Loop", "deliverable": "Biên bản nghiệm thu vòng & Kế hoạch vòng mới", "detail": "Khách hàng nghiệm thu kết quả vòng hiện tại và quyết định mở rộng sang vòng xoắn tiếp theo." }
+          ]
+        }
+      }
+    },
+    "dfd-sim": {
+      "title": "Sơ đồ luồng dữ liệu (DFD — Data Flow Diagram)",
+      "summary": "DFD mô tả cách dữ liệu di chuyển qua hệ thống thông tin bằng 4 ký hiệu chuẩn (Gane-Sarson / Yourdon): Thực thể ngoài (External Entity), Tiến trình (Process), Kho dữ liệu (Data Store) và Luồng dữ liệu (Data Flow).",
+      "rules": [
+        "Quy tắc cân bằng (Balancing): Các luồng dữ liệu vào/ra ở DFD mức 0 (Context Diagram) phải khớp hoàn toàn với tổng hợp luồng vào/ra ở DFD mức 1.",
+        "Lỗ đen (Black Hole): Tiến trình chỉ có luồng dữ liệu đi VÀO mà không có luồng đi RA.",
+        "Phép màu (Miracle): Tiến trình tự sinh ra luồng dữ liệu đi RA mà không có bất kỳ luồng đi VÀO nào.",
+        "Lỗ xám (Gray Hole): Đầu vào không đủ thông tin để tạo ra đầu ra tương ứng (ví dụ: chỉ nhập Mã SV nhưng lại xuất ra Điểm thi mà không đọc kho Điểm)."
+      ],
+      "pseudocode": [
+        "1. Thực thể ngoài gửi dữ liệu đầu vào vào Tiến trình",
+        "2. Tiến trình kiểm tra quy tắc nghiệp vụ & tra cứu Kho dữ liệu",
+        "3. Tiến trình ghi cập nhật dữ liệu mới vào Kho dữ liệu",
+        "4. Tiến trình phản hồi kết quả (hóa đơn / xác nhận) về Thực thể ngoài"
+      ]
+    },
+    "erd-norm": {
+      "title": "Chuyển đổi ERD & Chuẩn hóa CSDL (1NF → 3NF)",
+      "summary": "Thiết kế CSDL quan hệ gồm hai trụ cột: ánh xạ sơ đồ thực thể — kết hợp (ERD) sang các bảng quan hệ (Relational Schema) và chuẩn hóa (Normalization) nhằm loại bỏ dư thừa dữ liệu (Redundancy) và bất thường cập nhật (Insert/Update/Delete Anomalies).",
+      "erdRules": [
+        {
+          "type": "1-1",
+          "label": "Quan hệ 1 - 1 (One-to-One)",
+          "example": "NHAN_VIEN (1) — quản lý — (1) PHONG_BAN",
+          "rule": "Đặt khóa chính của một bảng (ưu tiên bên tham gia bắt buộc) làm Khóa ngoại (Foreign Key + UNIQUE) ở bảng còn lại.",
+          "tables": [
+            { "name": "NHAN_VIEN", "cols": ["MaNV (PK)", "HoTen", "ChucVu"] },
+            { "name": "PHONG_BAN", "cols": ["MaPB (PK)", "TenPB", "MaTruongPhong (FK, UNIQUE → NHAN_VIEN)"] }
+          ]
+        },
+        {
+          "type": "1-N",
+          "label": "Quan hệ 1 - N (One-to-Many)",
+          "example": "KHOA (1) — có — (N) SINH_VIEN",
+          "rule": "Đem Khóa chính (PK) của thực thể bên '1' đặt làm Khóa ngoại (FK) trong bảng của thực thể bên 'N'.",
+          "tables": [
+            { "name": "KHOA", "cols": ["MaKhoa (PK)", "TenKhoa", "VanPhong"] },
+            { "name": "SINH_VIEN", "cols": ["MaSV (PK)", "HoTen", "NgaySinh", "MaKhoa (FK → KHOA)"] }
+          ]
+        },
+        {
+          "type": "N-N",
+          "label": "Quan hệ N - N (Many-to-Many)",
+          "example": "SINH_VIEN (N) — đăng ký — (N) MON_HOC",
+          "rule": "Bắt buộc tạo một Bảng trung gian (Associative/Junction Table) có Khóa chính tổ hợp từ PK của cả hai bảng kèm thuộc tính của mối quan hệ (như DiemSo).",
+          "tables": [
+            { "name": "SINH_VIEN", "cols": ["MaSV (PK)", "HoTen"] },
+            { "name": "MON_HOC", "cols": ["MaMH (PK)", "TenMH", "SoTinChi"] },
+            { "name": "DANG_KY (Bảng trung gian)", "cols": ["MaSV (PK, FK)", "MaMH (PK, FK)", "HocKy", "DiemSo"] }
+          ]
+        }
+      ],
+      "pseudocode": [
+        "UNF: Bảng thô chứa thuộc tính đa trị / nhóm lặp",
+        "1NF: Loại bỏ nhóm lặp → mọi ô chỉ chứa 1 giá trị nguyên tố (Atomic)",
+        "2NF: Đạt 1NF + Loại bỏ phụ thuộc hàm BỘ PHẬN vào khóa chính tổ hợp",
+        "3NF: Đạt 2NF + Loại bỏ phụ thuộc hàm BẮC CẦU giữa các thuộc tính không khóa"
+      ]
+    },
+    "decision-sim": {
+      "title": "Bảng quyết định & Cây quyết định (Decision Table & Tree)",
+      "summary": "Bảng quyết định (Decision Table) liệt kê đầy đủ mọi tổ hợp điều kiện (2ⁿ quy tắc với n điều kiện nhị phân) để đảm bảo không sót trường hợp nghiệp vụ, còn Cây quyết định (Decision Tree) biểu diễn trực quan trình tự rẽ nhánh giúp đối chiếu logic nhanh chóng.",
+      "scenarios": {
+        "discount": {
+          "name": "Chính sách chiết khấu & miễn phí giao hàng",
+          "conditions": [
+            { "id": "vip", "label": "Khách hàng VIP (Thành viên thân thiết)" },
+            { "id": "orderHigh", "label": "Giá trị đơn hàng ≥ 1.000.000đ" },
+            { "id": "cod", "label": "Thanh toán chuyển khoản trước (Prepaid)" }
+          ],
+          "rules": [
+            { "id": "R1", "vals": [true, true, true],   "action": "Giảm 15% + Miễn phí ship + Quà tặng VIP" },
+            { "id": "R2", "vals": [true, true, false],  "action": "Giảm 12% + Miễn phí ship" },
+            { "id": "R3", "vals": [true, false, true],  "action": "Giảm 8% + Miễn phí ship" },
+            { "id": "R4", "vals": [true, false, false], "action": "Giảm 5% (Thu phí ship chuẩn)" },
+            { "id": "R5", "vals": [false, true, true],  "action": "Giảm 7% + Miễn phí ship" },
+            { "id": "R6", "vals": [false, true, false], "action": "Miễn phí ship (Không giảm giá)" },
+            { "id": "R7", "vals": [false, false, true], "action": "Giảm 3% (Thu phí ship chuẩn)" },
+            { "id": "R8", "vals": [false, false, false],"action": "Giá gốc + Thu phí ship chuẩn" }
+          ]
+        },
+        "loan": {
+          "name": "Xét duyệt hạn mức tín dụng sinh viên",
+          "conditions": [
+            { "id": "gpa", "label": "GPA tích lũy ≥ 3.2 / 4.0" },
+            { "id": "income", "label": "Có giấy xác nhận hộ cận nghèo / khó khăn" },
+            { "id": "clean", "label": "Không có nợ quá hạn trước đó" }
+          ],
+          "rules": [
+            { "id": "R1", "vals": [true, true, true],   "action": "Duyệt vay 100% học phí — Lãi suất 0%" },
+            { "id": "R2", "vals": [true, true, false],  "action": "Chuyển hội đồng xem xét (Có nợ cũ)" },
+            { "id": "R3", "vals": [true, false, true],  "action": "Duyệt vay 70% học phí — Lãi suất ưu đãi 3%" },
+            { "id": "R4", "vals": [true, false, false], "action": "Từ chối tạm thời (Cần tất toán nợ cũ)" },
+            { "id": "R5", "vals": [false, true, true],  "action": "Duyệt vay 50% học phí — Lãi suất 2%" },
+            { "id": "R6", "vals": [false, true, false], "action": "Từ chối (Cần tất toán nợ cũ)" },
+            { "id": "R7", "vals": [false, false, true], "action": "Duyệt vay tiêu chuẩn — Lãi suất 6%" },
+            { "id": "R8", "vals": [false, false, false],"action": "Từ chối hồ sơ" }
+          ]
+        }
+      },
+      "pseudocode": [
+        "1. Đọc vector điều kiện đầu vào C = [C1, C2, C3]",
+        "2. Duyệt cây quyết định từ gốc theo C1 → C2 → C3",
+        "3. Đối chiếu cột quy tắc Rk trùng khớp trong Bảng quyết định",
+        "4. Kích hoạt hành động kết quả tương ứng với quy tắc Rk"
+      ]
+    }
+  }
+}

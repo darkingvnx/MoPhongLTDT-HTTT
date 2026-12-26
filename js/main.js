@@ -1,43 +1,34 @@
 /**
- * Application entry point, module registry, router, and shared workspace wiring.
+ * Application entry point: loads JSON datasets, registers all 11 Graph Theory & IS modules,
+ * manages hash routing, shared toolbar/canvas/player controls, and inspector panels.
  */
 import { GraphCanvasEngine } from './core/canvas-engine.js';
 import { PlayerControls } from './core/player-controls.js';
+import { mount as mountRepresentation } from './modules/graph/representation.js';
+import { mount as mountTraversal } from './modules/graph/traversal.js';
+import { mount as mountShortestPath } from './modules/graph/shortest-path.js';
+import { mount as mountMst } from './modules/graph/mst.js';
+import { mount as mountEulerHamilton } from './modules/graph/euler-hamilton.js';
+import { mount as mountMaxFlow } from './modules/graph/max-flow.js';
+import { mount as mountIsPyramid } from './modules/is/is-pyramid.js';
+import { mount as mountSdlcSim } from './modules/is/sdlc-sim.js';
+import { mount as mountDfdSim } from './modules/is/dfd-sim.js';
+import { mount as mountErdNorm } from './modules/is/erd-norm.js';
+import { mount as mountDecisionSim } from './modules/is/decision-sim.js';
 
 const MODULES = [
-  { id: 'representation', subject: 'graph', title: 'Biểu diễn đồ thị', en: 'Graph Representation', desc: 'Ma trận kề (Adjacency Matrix) và Danh sách kề (Adjacency List) cập nhật theo thời gian thực.' },
-  { id: 'traversal', subject: 'graph', title: 'Duyệt BFS & DFS', en: 'Graph Traversal', desc: 'Quan sát hàng đợi (Queue), ngăn xếp (Stack) và thứ tự duyệt các đỉnh.' },
-  { id: 'shortest-path', subject: 'graph', title: 'Đường đi ngắn nhất', en: 'Shortest Path', desc: 'Mô phỏng Dijkstra, Bellman-Ford và Floyd-Warshall với thao tác giãn cạnh (Relaxation).' },
-  { id: 'mst', subject: 'graph', title: 'Cây khung nhỏ nhất', en: 'Minimum Spanning Tree', desc: 'Thuật toán Prim và Kruskal kèm kiểm tra chu trình bằng Disjoint Set (DSU).' },
-  { id: 'euler-hamilton', subject: 'graph', title: 'Euler, Hamilton & 2 phía', en: 'Euler, Hamilton & Bipartite', desc: 'Kiểm tra chu trình Euler, đường đi Hamilton và tô màu đồ thị 2 phía (Bipartite).' },
-  { id: 'max-flow', subject: 'graph', title: 'Luồng cực đại', en: 'Max Flow — Ford-Fulkerson', desc: 'Tìm đường tăng luồng (Augmenting Path) trên mạng thặng dư (Residual Network).' },
-  { id: 'is-pyramid', subject: 'is', title: 'Phân cấp HTTT', en: 'TPS · MIS · DSS · ESS', desc: 'Mô phỏng kim tự tháp HTTT: dữ liệu giao dịch TPS được tổng hợp lên MIS, DSS và ESS.' },
-  { id: 'sdlc-sim', subject: 'is', title: 'Vòng đời phát triển', en: 'SDLC Models', desc: 'So sánh trực quan Waterfall, Agile và Spiral theo từng giai đoạn dự án.' },
-  { id: 'dfd-sim', subject: 'is', title: 'Sơ đồ luồng dữ liệu', en: 'Data Flow Diagram', desc: 'Mô phỏng gói dữ liệu di chuyển, quy tắc cân bằng DFD và lỗi Lỗ đen / Phép màu.' },
-  { id: 'erd-norm', subject: 'is', title: 'ERD & Chuẩn hóa', en: 'ERD & 1NF → 3NF', desc: 'Chuyển đổi quan hệ 1-1, 1-N, N-N và tách bảng chuẩn hóa từ 1NF lên 3NF.' },
-  { id: 'decision-sim', subject: 'is', title: 'Bảng & Cây quyết định', en: 'Decision Table & Tree', desc: 'Tương tác xây dựng và kiểm thử điều kiện trên Bảng quyết định và Cây quyết định.' },
+  { id: 'representation', subject: 'graph', title: 'Biểu diễn đồ thị', en: 'Graph Representation', mount: mountRepresentation },
+  { id: 'traversal', subject: 'graph', title: 'Duyệt BFS & DFS', en: 'Graph Traversal', mount: mountTraversal },
+  { id: 'shortest-path', subject: 'graph', title: 'Đường đi ngắn nhất', en: 'Shortest Path', mount: mountShortestPath },
+  { id: 'mst', subject: 'graph', title: 'Cây khung nhỏ nhất', en: 'Minimum Spanning Tree', mount: mountMst },
+  { id: 'euler-hamilton', subject: 'graph', title: 'Euler, Hamilton & 2 phía', en: 'Euler, Hamilton & Bipartite', mount: mountEulerHamilton },
+  { id: 'max-flow', subject: 'graph', title: 'Luồng cực đại', en: 'Max Flow — Ford-Fulkerson', mount: mountMaxFlow },
+  { id: 'is-pyramid', subject: 'is', title: 'Phân cấp HTTT', en: 'TPS · MIS · DSS · ESS', mount: mountIsPyramid },
+  { id: 'sdlc-sim', subject: 'is', title: 'Vòng đời phát triển', en: 'SDLC Models', mount: mountSdlcSim },
+  { id: 'dfd-sim', subject: 'is', title: 'Sơ đồ luồng dữ liệu', en: 'Data Flow Diagram', mount: mountDfdSim },
+  { id: 'erd-norm', subject: 'is', title: 'ERD & Chuẩn hóa', en: 'ERD & 1NF → 3NF', mount: mountErdNorm },
+  { id: 'decision-sim', subject: 'is', title: 'Bảng & Cây quyết định', en: 'Decision Table & Tree', mount: mountDecisionSim },
 ];
-
-// Dynamic module loaders registered progressively in Phase 2 & Phase 3.
-const MODULE_LOADERS = {};
-
-const PRESETS = {
-  basic: {
-    directed: false, weighted: true,
-    nodes: [{ id: 'A', rx: 0.2, ry: 0.3 }, { id: 'B', rx: 0.48, ry: 0.18 }, { id: 'C', rx: 0.78, ry: 0.3 }, { id: 'D', rx: 0.22, ry: 0.72 }, { id: 'E', rx: 0.5, ry: 0.62 }, { id: 'F', rx: 0.78, ry: 0.74 }].map((n) => ({ ...n, label: n.id })),
-    edges: [['A','B',4],['A','D',2],['B','C',6],['B','E',3],['D','E',5],['E','C',1],['E','F',7],['C','F',4]].map(([from, to, weight], i) => ({ id: `e${i+1}`, from, to, weight })),
-  },
-  'weighted-dag': {
-    directed: true, weighted: true,
-    nodes: [{ id: 'S', rx: 0.16, ry: 0.5 }, { id: 'A', rx: 0.4, ry: 0.24 }, { id: 'B', rx: 0.4, ry: 0.76 }, { id: 'C', rx: 0.65, ry: 0.26 }, { id: 'D', rx: 0.65, ry: 0.74 }, { id: 'T', rx: 0.86, ry: 0.5 }].map((n) => ({ ...n, label: n.id })),
-    edges: [['S','A',10],['S','B',5],['A','B',2],['B','A',3],['A','C',1],['B','D',9],['C','T',4],['D','T',6],['C','D',2]].map(([from, to, weight], i) => ({ id: `d${i+1}`, from, to, weight })),
-  },
-  bipartite: {
-    directed: false, weighted: false,
-    nodes: [{ id: 'U1', rx: 0.28, ry: 0.22 }, { id: 'U2', rx: 0.28, ry: 0.5 }, { id: 'U3', rx: 0.28, ry: 0.78 }, { id: 'V1', rx: 0.72, ry: 0.22 }, { id: 'V2', rx: 0.72, ry: 0.5 }, { id: 'V3', rx: 0.72, ry: 0.78 }].map((n) => ({ ...n, label: n.id })),
-    edges: [['U1','V1'],['U1','V2'],['U2','V2'],['U2','V3'],['U3','V1'],['U3','V3']].map(([from, to], i) => ({ id: `b${i+1}`, from, to, weight: 1 })),
-  },
-};
 
 const $ = (id) => document.getElementById(id);
 const ui = {
@@ -61,86 +52,89 @@ const player = new PlayerControls({
   slider: $('player-slider'), counter: $('player-counter'), speedSelect: $('player-speed'),
 });
 
-let currentMeta = null, currentMod = null, editingEdgeId = null, toastTimer = null;
+let appData = { graph: null, is: null };
+let currentMod = null;
+let currentPresetKey = null;
+let userEditedGraph = false;
+let editingEdgeId = null;
+let toastTimer = null;
 
 const appContext = {
-  canvas: canvasEngine, player, domStage: ui.domStage, toolbarSlot: ui.moduleSlot,
-  setNarration(text, badge = '') { ui.narration.textContent = text; if (badge) ui.stepBadge.textContent = badge; },
+  canvas: canvasEngine,
+  player,
+  domStage: ui.domStage,
+  toolbarSlot: ui.moduleSlot,
+  get data() { return appData; },
+  setNarration(text, badge = '') {
+    ui.narration.textContent = text;
+    if (badge) ui.stepBadge.textContent = badge;
+  },
   setStateHtml(html) { ui.panelState.innerHTML = html; },
   setTheoryHtml(html) { ui.panelTheory.innerHTML = html; },
+  renderTheory(info) {
+    const pts = (info.keyPoints || []).map((p) => `<li>${p}</li>`).join('');
+    return `
+      <h3 class="text-sm font-semibold text-sky-300">${info.title}</h3>
+      <p>${info.summary}</p>
+      ${pts ? `<ul class="list-disc pl-4 space-y-1 text-slate-300 mt-1.5">${pts}</ul>` : ''}`;
+  },
   setPseudocode(lines = []) {
-    ui.pseudoBox.innerHTML = lines.map((l, i) => `<div class="pseudo-line" data-line="${i}"><span class="line-no">${i + 1}</span><span>${l}</span></div>`).join('');
+    ui.pseudoBox.innerHTML = lines
+      .map((l, i) => `<div class="pseudo-line" data-line="${i}"><span class="line-no">${i + 1}</span><span>${l}</span></div>`)
+      .join('');
   },
   highlightPseudocodeLine(idx) {
-    ui.pseudoBox.querySelectorAll('.pseudo-line').forEach((el) => el.classList.toggle('active-line', Number(el.dataset.line) === idx));
+    ui.pseudoBox.querySelectorAll('.pseudo-line').forEach((el) => {
+      el.classList.toggle('active-line', Number(el.dataset.line) === idx);
+    });
   },
   showToast(msg) {
-    ui.toast.textContent = msg; ui.toast.classList.remove('opacity-0');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => ui.toast.classList.add('opacity-0'), 2200);
+    ui.toast.textContent = msg;
+    ui.toast.classList.remove('opacity-0');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => ui.toast.classList.add('opacity-0'), 2200);
   },
 };
 
 function renderSidebar() {
-  const mk = (m) => `<button type="button" class="nav-item" data-module-id="${m.id}"><span class="truncate">${m.title}</span><span class="text-[10px] font-mono text-slate-500 shrink-0">${m.subject === 'graph' ? 'GT' : 'IS'}</span></button>`;
+  const mk = (m) => `
+    <button type="button" class="nav-item" data-module-id="${m.id}">
+      <span class="truncate">${m.title}</span>
+      <span class="text-[10px] font-mono text-slate-500 shrink-0">${m.subject === 'graph' ? 'GT' : 'IS'}</span>
+    </button>`;
   ui.navGraph.innerHTML = MODULES.filter((m) => m.subject === 'graph').map(mk).join('');
   ui.navIs.innerHTML = MODULES.filter((m) => m.subject === 'is').map(mk).join('');
-  document.querySelectorAll('.nav-item').forEach((btn) => btn.addEventListener('click', () => { navigateTo(btn.dataset.moduleId); closeDrawers(); }));
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.addEventListener('click', () => { navigateTo(btn.dataset.moduleId); closeDrawers(); });
+  });
 }
 
-function updateSandboxPreview() {
-  const g = canvasEngine.getGraph();
-  ui.statNodes.textContent = g.nodes.length;
-  ui.statEdges.textContent = g.edges.length;
-  if (!currentMeta || currentMeta.subject !== 'graph' || currentMod) return;
-
-  const map = new Map(g.nodes.map((n) => [n.id, n.label]));
-  const rows = g.edges.map((e) => `<tr><td class="font-mono text-sky-300">${map.get(e.from) || e.from} ${g.directed ? '→' : '—'} ${map.get(e.to) || e.to}</td><td class="font-mono text-slate-200">${g.weighted ? e.weight : '1'}</td></tr>`).join('');
-  appContext.setStateHtml(`
-    <div class="rounded-lg bg-shell border border-hairline p-2.5 space-y-2">
-      <div class="flex items-center justify-between text-xs"><span class="font-semibold text-slate-200">Tập đỉnh V (${g.nodes.length})</span><span class="font-mono text-[11px] text-sky-300">${g.directed ? 'Có hướng' : 'Vô hướng'}</span></div>
-      <div class="flex flex-wrap gap-1.5">${g.nodes.map((n) => `<span class="px-2 py-0.5 rounded bg-elevated border border-hairline font-mono text-xs text-slate-200">${n.label}</span>`).join('') || '<span class="text-xs text-slate-500">Chưa có đỉnh nào</span>'}</div>
-    </div>
-    <div class="rounded-lg bg-shell border border-hairline p-2.5 space-y-2">
-      <div class="text-xs font-semibold text-slate-200">Danh sách cạnh E (${g.edges.length})</div>
-      ${g.edges.length ? `<table class="sim-table"><thead><tr><th>Cạnh</th><th>Trọng số</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="text-xs text-slate-500">Chọn "+ Cạnh" rồi kéo giữa hai đỉnh để tạo cạnh.</p>'}
-    </div>`);
-
-  player.setSteps(g.nodes.map((n, idx) => ({
-    line: idx === 0 ? 1 : 2,
-    text: `Kiểm thử Canvas: Đang quét đỉnh ${n.label} (${idx + 1}/${g.nodes.length}) và các cạnh liên thuộc.`,
-    apply() {
-      canvasEngine.resetVisualStates();
-      g.nodes.slice(0, idx).forEach((p) => canvasEngine.setNodeState(p.id, 'visited'));
-      canvasEngine.setNodeState(n.id, 'active', `#${idx + 1}`);
-      g.edges.filter((e) => e.from === n.id || (!g.directed && e.to === n.id)).forEach((e) => canvasEngine.setEdgeState(e.id, 'highlight'));
-    },
-  })));
+function populatePresets() {
+  const entries = Object.entries(appData.graph.presets || {});
+  ui.presetSelect.innerHTML = entries.map(([k, p]) => `<option value="${k}">Mẫu: ${p.name}</option>`).join('');
 }
 
-function mountFallback(meta) {
-  appContext.setTheoryHtml(`<h3 class="text-sm font-semibold text-slate-100">${meta.title} (${meta.en})</h3><p>${meta.desc}</p><p class="text-slate-400">Khung giao diện &amp; bộ điều khiển Giai đoạn 1 đã sẵn sàng. Logic mô phỏng chuyên sâu sẽ được tích hợp ở ${meta.subject === 'graph' ? 'Giai đoạn 2' : 'Giai đoạn 3'}.</p>`);
-  if (meta.subject === 'graph') {
-    appContext.setPseudocode(['Graph G = (V, E)  // Tương tác trực tiếp trên Canvas', 'for each vertex u in V:', '    inspect(u) and highlight incident edges(u)', 'return ready_for_phase_2_modules']);
-    appContext.setNarration('Canvas tương tác đã sẵn sàng: kéo thả đỉnh, thêm đỉnh/cạnh, sửa trọng số hoặc bấm "Chạy" để kiểm thử từng bước.', 'Canvas Ready');
-    updateSandboxPreview();
-  } else {
-    ui.domStage.innerHTML = `<div class="max-w-2xl mx-auto mt-6 rounded-xl bg-panel border border-hairline p-6 space-y-4"><div class="flex items-center gap-2"><span class="px-2 py-0.5 text-xs font-mono rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Hệ thống thông tin</span><span class="text-xs text-slate-400">Sẵn sàng cho Giai đoạn 3</span></div><h2 class="text-xl font-bold text-slate-100">${meta.title} <span class="text-slate-400 font-normal text-base">(${meta.en})</span></h2><p class="text-sm text-slate-300 leading-relaxed">${meta.desc}</p><div id="is-preview" class="rounded-lg bg-shell border border-hairline p-4 text-xs text-slate-300">Bấm nút <strong>Chạy</strong> hoặc <strong>Bước tiếp theo</strong> bên dưới để kiểm thử cơ chế điều khiển tiến độ.</div></div>`;
-    appContext.setPseudocode(['Bước 1: Tiếp nhận dữ liệu đầu vào (Input)', 'Bước 2: Xử lý theo mô hình nghiệp vụ (Process)', 'Bước 3: Tổng hợp & xuất kết quả (Output)']);
-    appContext.setStateHtml(`<div class="rounded-lg bg-shell border border-hairline p-3 text-xs text-slate-300">Module <strong>${meta.title}</strong> sử dụng sân khấu DOM/SVG chuyên biệt thay cho Canvas đồ thị.</div>`);
-    appContext.setNarration(`Đang xem trước không gian làm việc của module ${meta.title}.`, 'Sẵn sàng');
-    player.setSteps([
-      { line: 0, text: `Bước 1/3 (${meta.title}): Tiếp nhận dữ liệu đầu vào mẫu.`, apply: () => { const el = $('is-preview'); if (el) el.innerHTML = '<span class="text-emerald-300 font-medium">Bước 1:</span> Đang tiếp nhận dữ liệu đầu vào cho mô hình.'; } },
-      { line: 1, text: `Bước 2/3 (${meta.title}): Đang xử lý luồng thông tin và kiểm tra quy tắc.`, apply: () => { const el = $('is-preview'); if (el) el.innerHTML = '<span class="text-amber-300 font-medium">Bước 2:</span> Đang xử lý và biến đổi trạng thái hệ thống.'; } },
-      { line: 2, text: `Bước 3/3 (${meta.title}): Hoàn tất mô phỏng và hiển thị kết quả đầu ra.`, apply: () => { const el = $('is-preview'); if (el) el.innerHTML = '<span class="text-sky-300 font-medium">Bước 3:</span> Hoàn tất quy trình mô phỏng thử nghiệm.'; } },
-    ]);
-  }
+function loadPreset(key, silent = false) {
+  const presets = appData.graph.presets;
+  const p = presets[key] || presets.basic;
+  currentPresetKey = key;
+  userEditedGraph = false;
+  ui.presetSelect.value = key in presets ? key : 'basic';
+  ui.chkDirected.checked = p.directed;
+  ui.chkWeighted.checked = p.weighted;
+  canvasEngine.setGraph(p);
+  if (!silent) appContext.showToast(`Đã tải "${p.name}" (${p.nodes.length} đỉnh, ${p.edges.length} cạnh)`);
 }
 
-async function navigateTo(moduleId) {
+function navigateTo(moduleId) {
   const meta = MODULES.find((m) => m.id === moduleId) || MODULES[0];
   if (currentMod?.destroy) currentMod.destroy();
-  currentMod = null; currentMeta = meta;
-  ui.moduleSlot.innerHTML = ''; player.reset(); canvasEngine.resetVisualStates(); hideWeightPopover();
+  currentMod = null;
+  ui.moduleSlot.innerHTML = '';
+  ui.domStage.innerHTML = '';
+  player.setSteps([]);
+  canvasEngine.resetVisualStates();
+  hideWeightPopover();
 
   const isGraph = meta.subject === 'graph';
   ui.headerBadge.textContent = isGraph ? 'Lý thuyết đồ thị' : 'Hệ thống thông tin';
@@ -148,7 +142,7 @@ async function navigateTo(moduleId) {
     ? 'text-xs font-medium px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25 shrink-0'
     : 'text-xs font-medium px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0';
   ui.headerTitle.textContent = `${meta.title} (${meta.en})`;
-  ui.telemetry.classList.toggle('hidden', !isGraph);
+  ui.telemetry.style.display = isGraph ? '' : 'none';
   ui.graphToolbar.classList.toggle('hidden', !isGraph);
   ui.canvas.classList.toggle('hidden', !isGraph);
   ui.canvasHint.classList.toggle('hidden', !isGraph);
@@ -159,11 +153,15 @@ async function navigateTo(moduleId) {
     if (b.dataset.moduleId === meta.id) b.classList.add(isGraph ? 'active-graph' : 'active-is');
   });
 
-  if (isGraph) requestAnimationFrame(() => canvasEngine.resize());
   if (location.hash !== `#${meta.id}`) history.replaceState(null, '', `#${meta.id}`);
 
-  if (MODULE_LOADERS[meta.id]) { const mod = await MODULE_LOADERS[meta.id](); currentMod = mod.mount(appContext); }
-  else mountFallback(meta);
+  if (isGraph) {
+    canvasEngine.resize();
+    const defPreset = appData.graph.modules[meta.id]?.defaultPreset || 'basic';
+    if (!userEditedGraph && currentPresetKey !== defPreset) loadPreset(defPreset, true);
+  }
+
+  currentMod = meta.mount(appContext);
 }
 
 function showWeightPopover(edge, x, y) {
@@ -176,34 +174,34 @@ function showWeightPopover(edge, x, y) {
   ui.weightPop.style.left = `${Math.max(12, Math.min(canvasEngine.width - 220, x - 90))}px`;
   ui.weightPop.style.top = `${Math.max(12, Math.min(canvasEngine.height - 96, y - 72))}px`;
   ui.weightPop.classList.remove('hidden');
-  ui.weightInput.focus(); ui.weightInput.select();
+  ui.weightInput.focus();
+  ui.weightInput.select();
 }
 
 function hideWeightPopover() { editingEdgeId = null; ui.weightPop.classList.add('hidden'); }
 
-function loadPreset(key) {
-  const p = PRESETS[key] || PRESETS.basic;
-  ui.chkDirected.checked = p.directed; ui.chkWeighted.checked = p.weighted;
-  canvasEngine.setGraph(p);
-  appContext.showToast(`Đã tải đồ thị mẫu (${p.nodes.length} đỉnh, ${p.edges.length} cạnh)`);
-}
-
 function closeDrawers() {
-  ui.sidebar.classList.add('-translate-x-full'); ui.backdrop.classList.add('hidden');
+  ui.sidebar.classList.add('-translate-x-full');
+  ui.backdrop.classList.add('hidden');
   ui.inspector.classList.add('translate-x-full');
 }
 
 function bindEvents() {
   document.querySelectorAll('[data-tool]').forEach((btn) => btn.addEventListener('click', () => {
     document.querySelectorAll('[data-tool]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active'); canvasEngine.setMode(btn.dataset.tool);
+    btn.classList.add('active');
+    canvasEngine.setMode(btn.dataset.tool);
   }));
-  ui.chkDirected.addEventListener('change', (e) => canvasEngine.setDirected(e.target.checked));
-  ui.chkWeighted.addEventListener('change', (e) => canvasEngine.setWeighted(e.target.checked));
+  ui.chkDirected.addEventListener('change', (e) => { userEditedGraph = true; canvasEngine.setDirected(e.target.checked); });
+  ui.chkWeighted.addEventListener('change', (e) => { userEditedGraph = true; canvasEngine.setWeighted(e.target.checked); });
   ui.btnPreset.addEventListener('click', () => loadPreset(ui.presetSelect.value));
-  ui.btnClear.addEventListener('click', () => { canvasEngine.clear(); appContext.showToast('Đã xóa sạch đồ thị'); });
+  ui.btnClear.addEventListener('click', () => { userEditedGraph = true; canvasEngine.clear(); appContext.showToast('Đã xóa sạch đồ thị'); });
 
-  canvasEngine.onChange(() => updateSandboxPreview());
+  canvasEngine.onChange((g, reason) => {
+    ui.statNodes.textContent = g.nodes.length;
+    ui.statEdges.textContent = g.edges.length;
+    if (['add-node', 'add-edge', 'edit-weight', 'delete-node', 'delete-edge'].includes(reason)) userEditedGraph = true;
+  });
   canvasEngine.onRequestWeightEdit((edge, x, y) => showWeightPopover(edge, x, y));
 
   ui.weightForm.addEventListener('submit', (e) => {
@@ -213,7 +211,12 @@ function bindEvents() {
   });
 
   player.onStepChange((step, idx, total) => {
-    if (!step) { canvasEngine.resetVisualStates(); appContext.highlightPseudocodeLine(-1); ui.stepBadge.textContent = 'Sẵn sàng'; return; }
+    if (!step) {
+      canvasEngine.resetVisualStates();
+      appContext.highlightPseudocodeLine(-1);
+      ui.stepBadge.textContent = 'Sẵn sàng';
+      return;
+    }
     step.apply?.();
     if (step.text) appContext.setNarration(step.text, `Bước ${idx + 1}/${total}`);
     if (step.line !== undefined) appContext.highlightPseudocodeLine(step.line);
@@ -231,6 +234,11 @@ function bindEvents() {
   $('btn-inspector-toggle').addEventListener('click', () => ui.inspector.classList.toggle('translate-x-full'));
   ui.backdrop.addEventListener('click', closeDrawers);
 
+  window.addEventListener('hashchange', () => {
+    const id = location.hash.replace('#', '');
+    if (id && MODULES.some((m) => m.id === id)) navigateTo(id);
+  });
+
   window.addEventListener('keydown', (e) => {
     const tag = document.activeElement?.tagName;
     if (e.key === 'Escape') hideWeightPopover();
@@ -240,7 +248,19 @@ function bindEvents() {
   });
 }
 
-renderSidebar();
-bindEvents();
-loadPreset('basic');
-navigateTo(location.hash.replace('#', '') || 'representation');
+async function init() {
+  renderSidebar();
+  bindEvents();
+  const [graphRes, isRes] = await Promise.all([
+    fetch('./data/graph-theory.json'),
+    fetch('./data/info-systems.json'),
+  ]);
+  appData = { graph: await graphRes.json(), is: await isRes.json() };
+  populatePresets();
+  navigateTo(location.hash.replace('#', '') || 'representation');
+}
+
+init().catch((err) => {
+  console.error('Khởi tạo ứng dụng thất bại:', err);
+  appContext.setNarration('Lỗi tải dữ liệu mô phỏng JSON. Vui lòng chạy ứng dụng qua Local Server hoặc GitHub Pages.', 'Lỗi');
+});

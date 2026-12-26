@@ -29,7 +29,7 @@ export class GraphCanvasEngine {
       directed: false, weighted: true, mode: 'select', editable: true,
       selected: null, hovered: null, draggingNode: null, dragOffset: { x: 0, y: 0 },
       edgeDraft: null, pendingEdgeFrom: null, width: 800, height: 500,
-      _nodeSeq: 0, _edgeSeq: 1, _changeListeners: new Set(), _weightEditListener: null,
+      _nodeSeq: 0, _edgeSeq: 1, _changeListeners: new Set(), _hoverListeners: new Set(), _weightEditListener: null,
     });
     canvas.addEventListener('pointerdown', (e) => this._onDown(e));
     canvas.addEventListener('pointermove', (e) => this._onMove(e));
@@ -39,8 +39,8 @@ export class GraphCanvasEngine {
     this._ro.observe(canvas.parentElement);
     this.resize();
   }
-
   onChange(fn) { this._changeListeners.add(fn); return () => this._changeListeners.delete(fn); }
+  onHover(fn) { this._hoverListeners.add(fn); return () => this._hoverListeners.delete(fn); }
   onRequestWeightEdit(fn) { this._weightEditListener = fn; }
   _emit(reason = 'update') { const snap = this.getGraph(); this._changeListeners.forEach((fn) => fn(snap, reason)); }
   setMode(mode) { this.mode = mode; this.edgeDraft = this.pendingEdgeFrom = null; this._updateCursor(); this.render(); }
@@ -204,7 +204,7 @@ export class GraphCanvasEngine {
     const node = this._hitNode(p.x, p.y), prev = this.hovered ? `${this.hovered.type}:${this.hovered.id}` : '';
     const he = node ? null : this._hitEdge(p.x, p.y);
     this.hovered = node ? { type: 'node', id: node.id } : he ? { type: 'edge', id: he.edge.id } : null;
-    if (prev !== (this.hovered ? `${this.hovered.type}:${this.hovered.id}` : '')) { this._updateCursor(); this.render(); }
+    if (prev !== (this.hovered ? `${this.hovered.type}:${this.hovered.id}` : '')) { this._updateCursor(); this.render(); this._hoverListeners.forEach((fn) => fn(this.hovered)); }
   }
 
   _onUp(e) {
