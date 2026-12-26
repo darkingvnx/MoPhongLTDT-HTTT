@@ -116,6 +116,7 @@ const graphInput = initGraphInput({
 
 function applyTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   ui.iconSun?.classList.toggle('hidden', !dark);
   ui.iconMoon?.classList.toggle('hidden', dark);
   if (ui.labelTheme) ui.labelTheme.textContent = dark ? 'Sáng' : 'Tối';

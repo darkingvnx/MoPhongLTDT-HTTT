@@ -4,12 +4,18 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* Light Mode — Architectural Drafting Vellum */
-  --bg-stage: #f4f6f9;
-  --bg-shell: #ebeff5;
-  --bg-panel: #ffffff;
-  --bg-elevated: #e3e8f0;
-  --border-hairline: #d4dce8;
+  --bg-stage-rgb: 244 246 249;
+  --bg-shell-rgb: 235 239 245;
+  --bg-panel-rgb: 255 255 255;
+  --bg-elevated-rgb: 227 232 240;
+  --border-hairline-rgb: 212 220 232;
+  --bg-stage: rgb(var(--bg-stage-rgb));
+  --bg-shell: rgb(var(--bg-shell-rgb));
+  --bg-panel: rgb(var(--bg-panel-rgb));
+  --bg-elevated: rgb(var(--bg-elevated-rgb));
+  --border-hairline: rgb(var(--border-hairline-rgb));
   --border-strong: #b6c3d6;
   --ink-primary: #0f172a;
   --ink-secondary: #334155;
@@ -26,12 +32,18 @@
 }
 
 html.dark {
+  color-scheme: dark;
   /* Dark Mode — Carbon Graphite Technical Instrument */
-  --bg-stage: #111317;
-  --bg-shell: #16181e;
-  --bg-panel: #1c1f27;
-  --bg-elevated: #252934;
-  --border-hairline: #2a2f3c;
+  --bg-stage-rgb: 17 19 23;
+  --bg-shell-rgb: 22 24 30;
+  --bg-panel-rgb: 28 31 39;
+  --bg-elevated-rgb: 37 41 52;
+  --border-hairline-rgb: 42 47 60;
+  --bg-stage: rgb(var(--bg-stage-rgb));
+  --bg-shell: rgb(var(--bg-shell-rgb));
+  --bg-panel: rgb(var(--bg-panel-rgb));
+  --bg-elevated: rgb(var(--bg-elevated-rgb));
+  --border-hairline: rgb(var(--border-hairline-rgb));
   --border-strong: #3b4254;
   --ink-primary: #f1f5f9;
   --ink-secondary: #cbd5e1;
@@ -400,7 +412,7 @@ html.dark .tool-btn.active {
 
 /* ==========================================================================
    Light Mode Harmonization for Dynamic Module HTML & Inline SVGs
-   Ensures all 20 modules stay razor-sharp & accessible in Drafting Vellum mode
+   Ensures all 20 modules, modals, tables, and SVGs render cleanly in Light Mode
    ========================================================================== */
 html:not(.dark) .text-slate-100,
 html:not(.dark) .text-slate-200 { color: #0f172a !important; }
@@ -417,9 +429,49 @@ html:not(.dark) .text-rose-200,
 html:not(.dark) .text-rose-300 { color: #be123c !important; }
 html:not(.dark) .text-purple-200,
 html:not(.dark) .text-purple-300 { color: #6d28d9 !important; }
+html:not(.dark) .hover\:text-white:hover { color: #0f172a !important; }
+html:not(.dark) .\!bg-rose-950\/50 { background-color: rgba(225, 29, 72, 0.12) !important; }
+html:not(.dark) .\!bg-emerald-900\/60 { background-color: rgba(15, 118, 110, 0.16) !important; }
 html:not(.dark) .sim-table td.cell-active { color: #92400e !important; background-color: rgba(245, 158, 11, 0.22); }
 html:not(.dark) .sim-table td.cell-accepted { color: #115e59 !important; background-color: rgba(20, 184, 166, 0.18); }
-html:not(.dark) #sim-dom-stage svg { background-color: #16181e !important; }
+
+/* Native Light Mode palette for all IS & Condensation inline SVG diagrams */
+html:not(.dark) #sim-dom-stage svg,
+html:not(.dark) #stage-viewport svg {
+  background-color: #f8fafc !important;
+}
+html:not(.dark) #sim-dom-stage svg [fill="#111827"],
+html:not(.dark) #sim-dom-stage svg [fill="#0f2937"],
+html:not(.dark) #sim-dom-stage svg [fill="#162030"],
+html:not(.dark) #sim-dom-stage svg [fill="#1e2b3e"],
+html:not(.dark) #sim-dom-stage svg [fill="#0d131c"],
+html:not(.dark) #stage-viewport svg [fill="#111827"] {
+  fill: #ffffff !important;
+}
+html:not(.dark) #sim-dom-stage svg [fill="#4c0519"] { fill: #ffe4e6 !important; }
+html:not(.dark) #sim-dom-stage svg [fill="#451a03"] { fill: #fef3c7 !important; }
+html:not(.dark) #sim-dom-stage svg [fill="#064e3b"] { fill: #ccfbf1 !important; }
+html:not(.dark) #sim-dom-stage svg text[fill="#e2e8f0"],
+html:not(.dark) #sim-dom-stage svg text[fill="#f8fafc"],
+html:not(.dark) #sim-dom-stage svg text[fill="#f1f5f9"],
+html:not(.dark) #sim-dom-stage svg text[fill="#cbd5e1"],
+html:not(.dark) #stage-viewport svg text[fill="#e2e8f0"] { fill: #0f172a !important; }
+html:not(.dark) #sim-dom-stage svg text[fill="#94a3b8"] { fill: #475569 !important; }
+html:not(.dark) #sim-dom-stage svg text[fill="#7dd3fc"],
+html:not(.dark) #sim-dom-stage svg text[fill="#bae6fd"],
+html:not(.dark) #sim-dom-stage svg text[fill="#e0f2fe"],
+html:not(.dark) #sim-dom-stage svg text[fill="#38bdf8"] { fill: #1d4ed8 !important; }
+html:not(.dark) #sim-dom-stage svg text[fill="#6ee7b7"],
+html:not(.dark) #sim-dom-stage svg text[fill="#a7f3d0"],
+html:not(.dark) #sim-dom-stage svg text[fill="#34d399"] { fill: #0f766e !important; }
+html:not(.dark) #sim-dom-stage svg text[fill="#fde68a"],
+html:not(.dark) #sim-dom-stage svg text[fill="#fef3c7"],
+html:not(.dark) #sim-dom-stage svg text[fill="#fbbf24"] { fill: #b45309 !important; }
+html:not(.dark) #sim-dom-stage svg text[fill="#fecdd3"],
+html:not(.dark) #sim-dom-stage svg text[fill="#fda4af"],
+html:not(.dark) #sim-dom-stage svg text[fill="#fb7185"] { fill: #be123c !important; }
+html:not(.dark) #sim-dom-stage svg text[fill="#d8b4fe"],
+html:not(.dark) #sim-dom-stage svg text[fill="#f3e8ff"] { fill: #6d28d9 !important; }
 
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {

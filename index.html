@@ -12,6 +12,42 @@
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('lab-theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.dataset.theme = 'light';
+        } else {
+          document.documentElement.classList.add('dark');
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-stage-rgb: 244 246 249;
+      --bg-shell-rgb: 235 239 245;
+      --bg-panel-rgb: 255 255 255;
+      --bg-elevated-rgb: 227 232 240;
+      --border-hairline-rgb: 212 220 232;
+      --bg-stage: rgb(var(--bg-stage-rgb));
+      --bg-shell: rgb(var(--bg-shell-rgb));
+      --bg-panel: rgb(var(--bg-panel-rgb));
+      --bg-elevated: rgb(var(--bg-elevated-rgb));
+      --border-hairline: rgb(var(--border-hairline-rgb));
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg-stage-rgb: 17 19 23;
+      --bg-shell-rgb: 22 24 30;
+      --bg-panel-rgb: 28 31 39;
+      --bg-elevated-rgb: 37 41 52;
+      --border-hairline-rgb: 42 47 60;
+    }
+  </style>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -24,17 +60,17 @@
             mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
-            shell: 'var(--bg-shell)',
-            stage: 'var(--bg-stage)',
-            panel: 'var(--bg-panel)',
-            elevated: 'var(--bg-elevated)',
-            hairline: 'var(--border-hairline)',
+            shell: 'rgb(var(--bg-shell-rgb) / <alpha-value>)',
+            stage: 'rgb(var(--bg-stage-rgb) / <alpha-value>)',
+            panel: 'rgb(var(--bg-panel-rgb) / <alpha-value>)',
+            elevated: 'rgb(var(--bg-elevated-rgb) / <alpha-value>)',
+            hairline: 'rgb(var(--border-hairline-rgb) / <alpha-value>)',
           },
         },
       },
     };
   </script>
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/style.css?v=20261226b" />
 </head>
 <body class="bg-shell text-slate-100 font-sans antialiased overflow-hidden h-screen flex flex-col selection:bg-amber-500/30">
   <!-- Top Studio Rail -->
@@ -376,6 +412,6 @@
     class="pointer-events-none fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-panel border border-hairline text-xs font-medium text-slate-100 shadow-2xl opacity-0 transition-opacity duration-200"
   ></div>
 
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/main.js?v=20261226b"></script>
 </body>
 </html>
