@@ -99,8 +99,9 @@ export class PlayerControls {
     const val = Number(multiplier);
     if (!Number.isFinite(val) || val <= 0) return;
     this.speed = val;
-    if (this.el.speedSelect) {
-      this.el.speedSelect.value = String(val);
+    if (this.el.speedSelect) this.el.speedSelect.value = String(val);
+    if (this.el.speedButtons) {
+      this.el.speedButtons.forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === val));
     }
   }
 
@@ -142,6 +143,8 @@ export class PlayerControls {
       this.el.slider.max = String(total);
       this.el.slider.value = String(displayStep);
       this.el.slider.disabled = !hasSteps;
+      const pct = total > 0 ? Math.round((displayStep / total) * 100) : 0;
+      this.el.slider.style.setProperty('--progress', `${pct}%`);
     }
 
     if (this.el.counter) {
@@ -162,6 +165,10 @@ export class PlayerControls {
 
     this.el.speedSelect?.addEventListener('change', (e) => {
       this.setSpeed(e.target.value);
+    });
+
+    this.el.speedButtons?.forEach((btn) => {
+      btn.addEventListener('click', () => this.setSpeed(btn.dataset.speed));
     });
 
     this._onKeyDown = (e) => {

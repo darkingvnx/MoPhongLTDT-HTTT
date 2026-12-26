@@ -81,32 +81,50 @@ export function mount(ctx) {
       </svg>`;
 
     domStage.innerHTML = `
-      <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-start text-xs">
-        <div class="lg:col-span-8 rounded-xl bg-panel border border-hairline p-4 space-y-3">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 xl:grid-cols-12 gap-5 items-start text-xs">
+        <div class="xl:col-span-7 rounded-xl bg-panel border border-hairline p-5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-100">Luồng tương tác liên phòng ban ERP · CRM · SCM</h2>
-            <span class="font-mono px-2 py-0.5 rounded ${f.needRestock ? 'bg-amber-500/15 text-amber-300 border border-amber-400/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/40'}">
-              ${f.needRestock ? `Thiếu ${f.shortage} sp → Kích hoạt SCM nhập hàng` : 'Đủ tồn kho → Xuất kho trực tiếp'}
+            <h2 class="font-display text-sm font-bold text-slate-100">Luồng tương tác liên phòng ban ERP · CRM · SCM</h2>
+            <span class="font-mono px-2.5 py-1 rounded-md ${f.needRestock ? 'bg-amber-500/15 text-amber-300 border border-amber-400/40' : 'bg-teal-500/15 text-emerald-300 border border-teal-400/40'}">
+              ${f.needRestock ? `Thiếu ${f.shortage} sp → Gọi SCM nhập hàng` : 'Đủ tồn kho → Xuất kho ngay'}
             </span>
           </div>
           ${svg}
-          ${note ? `<div class="rounded-lg bg-shell border border-amber-400/45 p-3 text-amber-200 leading-relaxed">${note}</div>` : ''}
+          ${note ? `<div class="rounded-lg bg-shell border-l-2 border-amber-500 p-3 text-slate-200 leading-relaxed">${note}</div>` : ''}
         </div>
 
-        <form id="ent-form" class="lg:col-span-4 rounded-xl bg-panel border border-hairline p-4 space-y-2.5">
-          <h3 class="text-sm font-semibold text-sky-300">Nhập đơn hàng mới (Kích hoạt luồng)</h3>
-          <div><label class="text-slate-400 block mb-0.5">Khách hàng</label><input id="ef-cust" value="${order.customer}" class="w-full bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-slate-400 block mb-0.5">Hạng CRM</label><select id="ef-tier" class="w-full bg-shell border border-hairline rounded px-2 py-1 text-slate-100">${['VIP Gold', 'Thân thiết', 'Khách mới'].map((t) => `<option ${t === order.tier ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-            <div><label class="text-slate-400 block mb-0.5">Sản phẩm</label><input id="ef-prod" value="${order.product}" class="w-full bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
+        <form id="ent-form" class="xl:col-span-5 rounded-xl bg-panel border border-hairline p-5 space-y-3">
+          <h3 class="font-display text-sm font-bold text-sky-300">Nhập đơn hàng mới</h3>
+          <div>
+            <label class="text-slate-400 block mb-1">Khách hàng</label>
+            <input id="ef-cust" value="${order.customer}" class="w-full bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required />
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-slate-400 block mb-0.5">SL đặt mua</label><input id="ef-qty" type="number" min="1" value="${order.qty}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
-            <div><label class="text-slate-400 block mb-0.5">Tồn kho hiện có</label><input id="ef-stock" type="number" min="0" value="${order.stockAvail}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
+          <div>
+            <label class="text-slate-400 block mb-1">Sản phẩm</label>
+            <input id="ef-prod" value="${order.product}" class="w-full bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required />
           </div>
-          <div><label class="text-slate-400 block mb-0.5">Đơn giá (VNĐ)</label><input id="ef-price" type="number" min="10000" step="500000" value="${order.unitPrice}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
-          <button type="submit" class="w-full py-2 rounded-md bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400">
-            Tạo đơn hàng &amp; Chạy luồng ERP/CRM/SCM
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-slate-400 block mb-1">Hạng CRM</label>
+              <select id="ef-tier" class="w-full bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100">${['VIP Gold', 'Thân thiết', 'Khách mới'].map((t) => `<option ${t === order.tier ? 'selected' : ''}>${t}</option>`).join('')}</select>
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Đơn giá (VNĐ)</label>
+              <input id="ef-price" type="number" min="10000" step="500000" value="${order.unitPrice}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-slate-400 block mb-1">SL đặt mua</label>
+              <input id="ef-qty" type="number" min="1" value="${order.qty}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Tồn kho sẵn có</label>
+              <input id="ef-stock" type="number" min="0" value="${order.stockAvail}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 text-slate-950 font-semibold hover:bg-amber-400 transition-colors">
+            Tạo đơn hàng &amp; Chạy mô phỏng
           </button>
         </form>
       </div>`;

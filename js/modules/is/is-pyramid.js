@@ -68,19 +68,19 @@ export function mount(ctx) {
     const presetOpts = info.sampleTransactions.map((s) => `<option value="${s.id}" ${s.product === currentTx.product ? 'selected' : ''}>${s.label}</option>`).join('');
 
     domStage.innerHTML = `
-      <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-7 space-y-4">
-          <div class="rounded-xl bg-panel border border-hairline p-4 space-y-2">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div class="xl:col-span-7 space-y-4">
+          <div class="rounded-xl bg-panel border border-hairline p-5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-semibold text-slate-100">Kim tự tháp Phân cấp HTTT</h2>
-              <span class="text-[11px] text-slate-400">Click từng tầng để xem phản ứng dữ liệu</span>
+              <h2 class="font-display text-sm font-bold text-slate-100">Kim tự tháp Phân cấp HTTT</h2>
+              <span class="text-[11px] text-slate-400">Click từng tầng để xem chi tiết</span>
             </div>
-            <div class="space-y-1 py-1.5">${pyramidHtml}</div>
-            ${payloadText ? `<div class="rounded-lg bg-shell border border-amber-400/40 p-2.5 text-xs text-amber-200 leading-relaxed">${payloadText}</div>` : ''}
+            <div class="space-y-1.5 py-2">${pyramidHtml}</div>
+            ${payloadText ? `<div class="rounded-lg bg-shell border-l-2 border-amber-500 p-3 text-xs text-slate-200 leading-relaxed">${payloadText}</div>` : ''}
           </div>
-          <div class="rounded-xl bg-panel border border-hairline p-3.5 space-y-2 text-xs">
+          <div class="rounded-xl bg-panel border border-hairline p-4 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
-              <h3 class="font-semibold text-sky-300">Sổ giao dịch TPS (${txLog.length} đơn đã ghi)</h3>
+              <h3 class="font-display font-bold text-sky-300">Sổ giao dịch TPS (${txLog.length} đơn đã ghi)</h3>
               <button type="button" id="pyr-clear-log" class="text-[11px] text-rose-300 hover:underline">Đặt lại sổ</button>
             </div>
             <div class="overflow-x-auto custom-scroll">
@@ -94,39 +94,39 @@ export function mount(ctx) {
           </div>
         </div>
 
-        <div class="lg:col-span-5 space-y-4 text-xs">
-          <div class="rounded-xl bg-panel border border-hairline p-4 space-y-2.5">
-            <h3 class="text-sm font-semibold text-amber-300">1. Nhập giao dịch tùy chỉnh (TPS)</h3>
-            <select id="pyr-preset" class="w-full bg-shell text-slate-200 border border-hairline rounded px-2 py-1.5">${presetOpts}</select>
-            <form id="pyr-form" class="space-y-2">
-              <div class="grid grid-cols-2 gap-2">
-                <div><label class="text-slate-400 block mb-0.5">Sản phẩm</label><input id="pyr-prod" value="${currentTx.product}" class="w-full bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
-                <div><label class="text-slate-400 block mb-0.5">Thời gian</label><input id="pyr-time" value="${currentTx.time}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
+        <div class="xl:col-span-5 space-y-4 text-xs">
+          <div class="rounded-xl bg-panel border border-hairline p-5 space-y-3">
+            <h3 class="font-display text-sm font-bold text-amber-300">1. Nhập giao dịch tùy chỉnh (TPS)</h3>
+            <select id="pyr-preset" class="w-full bg-shell text-slate-200 border border-hairline rounded-lg px-2.5 py-1.5">${presetOpts}</select>
+            <form id="pyr-form" class="space-y-2.5">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="text-slate-400 block mb-1">Sản phẩm</label><input id="pyr-prod" value="${currentTx.product}" class="w-full bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required /></div>
+                <div><label class="text-slate-400 block mb-1">Thời gian</label><input id="pyr-time" value="${currentTx.time}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required /></div>
               </div>
-              <div class="grid grid-cols-3 gap-2">
-                <div><label class="text-slate-400 block mb-0.5">Số lượng</label><input id="pyr-qty" type="number" min="1" max="999" value="${currentTx.qty}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
-                <div class="col-span-2"><label class="text-slate-400 block mb-0.5">Đơn giá (VNĐ)</label><input id="pyr-price" type="number" min="1000" step="100000" value="${currentTx.unitPrice}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div><label class="text-slate-400 block mb-1">Số lượng</label><input id="pyr-qty" type="number" min="1" max="999" value="${currentTx.qty}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required /></div>
+                <div class="col-span-2"><label class="text-slate-400 block mb-1">Đơn giá (VNĐ)</label><input id="pyr-price" type="number" min="1000" step="100000" value="${currentTx.unitPrice}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required /></div>
               </div>
               <div>
-                <label class="text-slate-400 block mb-0.5">Chi nhánh</label>
-                <input id="pyr-branch" list="pyr-branches" value="${currentTx.branch}" class="w-full bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required />
+                <label class="text-slate-400 block mb-1">Chi nhánh</label>
+                <input id="pyr-branch" list="pyr-branches" value="${currentTx.branch}" class="w-full bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" required />
                 <datalist id="pyr-branches"><option value="TP.HCM"></option><option value="Hà Nội"></option><option value="Đà Nẵng"></option><option value="Cần Thơ"></option></datalist>
               </div>
-              <button type="submit" class="w-full py-2 rounded-md bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400">
-                + Ghi nhận TPS &amp; Chạy mô phỏng
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 text-slate-950 font-semibold hover:bg-amber-400 transition-colors">
+                Ghi nhận TPS &amp; Chạy mô phỏng
               </button>
             </form>
           </div>
 
-          <div class="rounded-xl bg-panel border border-hairline p-4 space-y-2">
-            <h3 class="text-sm font-semibold text-purple-300">2. Ngưỡng cảnh báo KPI (MIS / ESS)</h3>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="text-slate-400 block mb-0.5">Mục tiêu quý (VNĐ)</label><input id="kpi-target" type="number" step="50000000" value="${kpiCfg.quarterTarget}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" /></div>
-              <div><label class="text-slate-400 block mb-0.5">Ngưỡng đạt KPI (%)</label><input id="kpi-pct" type="number" min="5" max="100" value="${kpiCfg.kpiTargetPct}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" /></div>
-              <div><label class="text-slate-400 block mb-0.5">Tồn kho đầu kỳ</label><input id="kpi-init-stock" type="number" min="1" value="${kpiCfg.initialStock}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" /></div>
-              <div><label class="text-slate-400 block mb-0.5">Cảnh báo tồn thấp ≤</label><input id="kpi-low-stock" type="number" min="1" value="${kpiCfg.lowStockAlert}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" /></div>
+          <div class="rounded-xl bg-panel border border-hairline p-5 space-y-2.5">
+            <h3 class="font-display text-sm font-bold text-sky-300">2. Ngưỡng cảnh báo KPI (MIS / ESS)</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-slate-400 block mb-1">Mục tiêu quý (VNĐ)</label><input id="kpi-target" type="number" step="50000000" value="${kpiCfg.quarterTarget}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+              <div><label class="text-slate-400 block mb-1">Ngưỡng đạt KPI (%)</label><input id="kpi-pct" type="number" min="5" max="100" value="${kpiCfg.kpiTargetPct}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+              <div><label class="text-slate-400 block mb-1">Tồn kho đầu kỳ</label><input id="kpi-init-stock" type="number" min="1" value="${kpiCfg.initialStock}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+              <div><label class="text-slate-400 block mb-1">Cảnh báo tồn thấp ≤</label><input id="kpi-low-stock" type="number" min="1" value="${kpiCfg.lowStockAlert}" class="w-full font-mono bg-shell border border-hairline rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
             </div>
-            <button type="button" id="kpi-apply" class="w-full py-1.5 rounded-md bg-purple-500/20 border border-purple-400/40 text-purple-200 font-semibold hover:bg-purple-500/30">
+            <button type="button" id="kpi-apply" class="w-full py-2 rounded-lg bg-shell border border-hairline text-slate-200 font-semibold hover:bg-elevated transition-colors">
               Cập nhật ngưỡng cảnh báo
             </button>
           </div>

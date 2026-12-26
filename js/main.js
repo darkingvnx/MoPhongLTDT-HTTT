@@ -1,6 +1,6 @@
 /**
  * Application entry point: loads JSON datasets, registers all 20 Graph Theory & IS modules,
- * manages hash routing, Quick Input / Property Inspector, toolbar/canvas/player controls.
+ * manages hash routing, theme switcher, sidebar search, Quick Input, and Player controls.
  */
 import { GraphCanvasEngine } from './core/canvas-engine.js';
 import { PlayerControls } from './core/player-controls.js';
@@ -51,7 +51,8 @@ const MODULES = [
 
 const $ = (id) => document.getElementById(id);
 const ui = {
-  navGraph: $('nav-graph'), navIs: $('nav-is'), headerBadge: $('header-subject-badge'),
+  navGraph: $('nav-graph'), navIs: $('nav-is'), secGraph: $('sec-graph'), secIs: $('sec-is'),
+  sidebarSearch: $('sidebar-search'), headerBadge: $('header-subject-badge'),
   headerTitle: $('header-module-title'), telemetry: $('header-telemetry'),
   statNodes: $('stat-nodes'), statEdges: $('stat-edges'), graphToolbar: $('graph-toolbar'),
   moduleSlot: $('module-toolbar-slot'), stageViewport: $('stage-viewport'),
@@ -59,6 +60,7 @@ const ui = {
   chkDirected: $('chk-directed'), chkWeighted: $('chk-weighted'), presetSelect: $('select-preset'),
   btnPreset: $('btn-load-preset'), btnQuickInput: $('btn-quick-input'),
   selectLayout: $('select-layout'), btnClear: $('btn-clear-graph'),
+  btnTheme: $('btn-theme-toggle'), iconSun: $('icon-sun'), iconMoon: $('icon-moon'), labelTheme: $('label-theme'),
   narration: $('inspector-narration'), stepBadge: $('step-badge'), panelState: $('panel-state'),
   panelPseudo: $('panel-pseudocode'), pseudoBox: $('pseudocode-container'), panelTheory: $('panel-theory'),
   weightPop: $('weight-popover'), weightLabel: $('weight-popover-label'),
@@ -70,7 +72,8 @@ const canvasEngine = new GraphCanvasEngine(ui.canvas);
 const player = new PlayerControls({
   btnReset: $('btn-reset'), btnPrev: $('btn-prev'), btnPlay: $('btn-play'), btnNext: $('btn-next'),
   iconPlay: $('icon-play'), iconPause: $('icon-pause'), labelPlay: $('label-play'),
-  slider: $('player-slider'), counter: $('player-counter'), speedSelect: $('player-speed'),
+  slider: $('player-slider'), counter: $('player-counter'),
+  speedButtons: [...document.querySelectorAll('.speed-btn[data-speed]')],
 });
 
 let appData = { graph: null, is: null };
@@ -88,7 +91,7 @@ const appContext = {
   setTheoryHtml(html) { ui.panelTheory.innerHTML = html; },
   renderTheory(info) {
     const pts = (info.keyPoints || []).map((p) => `<li>${p}</li>`).join('');
-    return `<h3 class="text-sm font-semibold text-sky-300">${info.title}</h3><p>${info.summary}</p>${pts ? `<ul class="list-disc pl-4 space-y-1 text-slate-300 mt-1.5">${pts}</ul>` : ''}`;
+    return `<h3 class="font-display text-sm font-bold text-sky-300">${info.title}</h3><p>${info.summary}</p>${pts ? `<ul class="list-disc pl-4 space-y-1 text-slate-300 mt-1.5">${pts}</ul>` : ''}`;
   },
   setPseudocode(lines = []) {
     ui.pseudoBox.innerHTML = lines.map((l, i) => `<div class="pseudo-line" data-line="${i}"><span class="line-no">${i + 1}</span><span>${l}</span></div>`).join('');
@@ -111,12 +114,17 @@ const graphInput = initGraphInput({
   },
 });
 
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  ui.iconSun?.classList.toggle('hidden', !dark);
+  ui.iconMoon?.classList.toggle('hidden', dark);
+  if (ui.labelTheme) ui.labelTheme.textContent = dark ? 'Sáng' : 'Tối';
+  try { localStorage.setItem('lab-theme', dark ? 'dark' : 'light'); } catch {}
+  canvasEngine.render();
+}
+
 function renderSidebar() {
-  const mk = (m) => `
-    <button type="button" class="nav-item" data-module-id="${m.id}">
-      <span class="truncate">${m.title}</span>
-      <span class="text-[10px] font-mono text-slate-500 shrink-0">${m.subject === 'graph' ? 'GT' : 'IS'}</span>
-    </button>`;
+  const mk = (m) => `<button type="button" class="nav-item" data-module-id="${m.id}" data-search="${(m.title + ' ' + m.en).toLowerCase()}"><span class="truncate">${m.title}</span></button>`;
   ui.navGraph.innerHTML = MODULES.filter((m) => m.subject === 'graph').map(mk).join('');
   ui.navIs.innerHTML = MODULES.filter((m) => m.subject === 'is').map(mk).join('');
   document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -124,9 +132,25 @@ function renderSidebar() {
   });
 }
 
+function filterSidebar(q) {
+  const term = String(q || '').trim().toLowerCase();
+  const applyTo = (nav, sec, cntId) => {
+    let visible = 0;
+    nav.querySelectorAll('.nav-item').forEach((btn) => {
+      const show = !term || btn.dataset.search.includes(term);
+      btn.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    sec?.classList.toggle('hidden', visible === 0);
+    const cntEl = $(cntId); if (cntEl) cntEl.textContent = String(visible);
+  };
+  applyTo(ui.navGraph, ui.secGraph, 'count-graph');
+  applyTo(ui.navIs, ui.secIs, 'count-is');
+}
+
 function populatePresets() {
   const entries = Object.entries(appData.graph.presets || {});
-  ui.presetSelect.innerHTML = entries.map(([k, p]) => `<option value="${k}">Mẫu: ${p.name}</option>`).join('');
+  ui.presetSelect.innerHTML = entries.map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('');
 }
 
 function loadPreset(key, silent = false) {
@@ -144,20 +168,16 @@ function loadPreset(key, silent = false) {
 function navigateTo(moduleId) {
   const meta = MODULES.find((m) => m.id === moduleId) || MODULES[0];
   if (currentMod?.destroy) currentMod.destroy();
-  currentMod = null;
-  ui.moduleSlot.innerHTML = '';
-  ui.domStage.innerHTML = '';
-  player.setSteps([]);
-  canvasEngine.resetVisualStates();
-  hideWeightPopover();
+  currentMod = null; ui.moduleSlot.innerHTML = ''; ui.domStage.innerHTML = '';
+  player.setSteps([]); canvasEngine.resetVisualStates(); hideWeightPopover();
 
   const isGraph = meta.subject === 'graph';
   graphInput.setGraphMode(isGraph);
   ui.headerBadge.textContent = isGraph ? 'Lý thuyết đồ thị' : 'Hệ thống thông tin';
   ui.headerBadge.className = isGraph
-    ? 'text-xs font-medium px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25 shrink-0'
-    : 'text-xs font-medium px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0';
-  ui.headerTitle.textContent = `${meta.title} (${meta.en})`;
+    ? 'text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-blue-500/15 text-sky-300 border border-blue-500/25 shrink-0'
+    : 'text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-teal-500/15 text-emerald-300 border border-teal-500/25 shrink-0';
+  ui.headerTitle.textContent = meta.title;
   ui.telemetry.style.display = isGraph ? '' : 'none';
   ui.graphToolbar.classList.toggle('hidden', !isGraph);
   ui.canvas.classList.toggle('hidden', !isGraph);
@@ -168,7 +188,6 @@ function navigateTo(moduleId) {
     b.classList.remove('active-graph', 'active-is');
     if (b.dataset.moduleId === meta.id) b.classList.add(isGraph ? 'active-graph' : 'active-is');
   });
-
   if (location.hash !== `#${meta.id}`) history.replaceState(null, '', `#${meta.id}`);
 
   if (isGraph) {
@@ -176,7 +195,6 @@ function navigateTo(moduleId) {
     const defPreset = appData.graph.modules[meta.id]?.defaultPreset || 'basic';
     if (!userEditedGraph && currentPresetKey !== defPreset) loadPreset(defPreset, true);
   }
-
   currentMod = meta.mount(appContext);
 }
 
@@ -189,17 +207,11 @@ function showWeightPopover(edge, x, y) {
   ui.weightInput.value = String(edge.weight);
   ui.weightPop.style.left = `${Math.max(12, Math.min(canvasEngine.width - 220, x - 90))}px`;
   ui.weightPop.style.top = `${Math.max(12, Math.min(canvasEngine.height - 96, y - 72))}px`;
-  ui.weightPop.classList.remove('hidden');
-  ui.weightInput.focus();
-  ui.weightInput.select();
+  ui.weightPop.classList.remove('hidden'); ui.weightInput.focus(); ui.weightInput.select();
 }
 
 function hideWeightPopover() { editingEdgeId = null; ui.weightPop.classList.add('hidden'); }
-function closeDrawers() {
-  ui.sidebar.classList.add('-translate-x-full');
-  ui.backdrop.classList.add('hidden');
-  ui.inspector.classList.add('translate-x-full');
-}
+function closeDrawers() { ui.sidebar.classList.add('-translate-x-full'); ui.backdrop.classList.add('hidden'); ui.inspector.classList.add('translate-x-full'); }
 
 function bindEvents() {
   document.querySelectorAll('[data-tool]').forEach((btn) => btn.addEventListener('click', () => {
@@ -211,17 +223,15 @@ function bindEvents() {
   ui.chkWeighted.addEventListener('change', (e) => { userEditedGraph = true; canvasEngine.setWeighted(e.target.checked); });
   ui.btnPreset.addEventListener('click', () => loadPreset(ui.presetSelect.value));
   ui.btnQuickInput?.addEventListener('click', () => graphInput.openModal('edge-list'));
-  ui.selectLayout?.addEventListener('change', (e) => {
-    if (e.target.value) { graphInput.autoLayout(e.target.value); e.target.value = ''; }
-  });
+  ui.selectLayout?.addEventListener('change', (e) => { if (e.target.value) { graphInput.autoLayout(e.target.value); e.target.value = ''; } });
   ui.btnClear.addEventListener('click', () => { userEditedGraph = true; canvasEngine.clear(); appContext.showToast('Đã xóa sạch đồ thị'); });
+  ui.btnTheme?.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+  ui.sidebarSearch?.addEventListener('input', (e) => filterSidebar(e.target.value));
 
   canvasEngine.onChange((g, reason) => {
     ui.statNodes.textContent = g.nodes.length;
     ui.statEdges.textContent = g.edges.length;
-    if (['add-node', 'add-edge', 'edit-node', 'edit-edge', 'edit-weight', 'delete-node', 'delete-edge', 'import'].includes(reason)) {
-      userEditedGraph = true;
-    }
+    if (['add-node', 'add-edge', 'edit-node', 'edit-edge', 'edit-weight', 'delete-node', 'delete-edge', 'import'].includes(reason)) userEditedGraph = true;
   });
   canvasEngine.onRequestWeightEdit((edge, x, y) => showWeightPopover(edge, x, y));
 
@@ -270,12 +280,11 @@ function bindEvents() {
 }
 
 async function init() {
+  const saved = (() => { try { return localStorage.getItem('lab-theme'); } catch { return null; } })();
+  applyTheme(saved !== 'light');
   renderSidebar();
   bindEvents();
-  const [graphRes, isRes] = await Promise.all([
-    fetch('./data/graph-theory.json'),
-    fetch('./data/info-systems.json'),
-  ]);
+  const [graphRes, isRes] = await Promise.all([fetch('./data/graph-theory.json'), fetch('./data/info-systems.json')]);
   appData = { graph: await graphRes.json(), is: await isRes.json() };
   populatePresets();
   navigateTo(location.hash.replace('#', '') || 'representation');
