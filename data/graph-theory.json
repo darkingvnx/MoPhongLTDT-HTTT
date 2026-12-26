@@ -225,6 +225,104 @@
         { "id": "f8", "from": "C", "to": "T", "weight": 20 },
         { "id": "f9", "from": "D", "to": "T", "weight": 4 }
       ]
+    },
+    "dag-courses": {
+      "name": "Đồ thị DAG môn học tiên quyết (Topological Sort)",
+      "directed": true,
+      "weighted": false,
+      "nodes": [
+        { "id": "CS1", "label": "CS1", "rx": 0.14, "ry": 0.28 },
+        { "id": "M1",  "label": "M1",  "rx": 0.14, "ry": 0.72 },
+        { "id": "DSA", "label": "DSA", "rx": 0.40, "ry": 0.25 },
+        { "id": "DM",  "label": "DM",  "rx": 0.40, "ry": 0.75 },
+        { "id": "ALG", "label": "ALG", "rx": 0.66, "ry": 0.36 },
+        { "id": "DB",  "label": "DB",  "rx": 0.66, "ry": 0.74 },
+        { "id": "AI",  "label": "AI",  "rx": 0.88, "ry": 0.50 }
+      ],
+      "edges": [
+        { "id": "t1", "from": "CS1", "to": "DSA", "weight": 1 },
+        { "id": "t2", "from": "M1",  "to": "DM",  "weight": 1 },
+        { "id": "t3", "from": "DSA", "to": "ALG", "weight": 1 },
+        { "id": "t4", "from": "DM",  "to": "ALG", "weight": 1 },
+        { "id": "t5", "from": "DSA", "to": "DB",  "weight": 1 },
+        { "id": "t6", "from": "ALG", "to": "AI",  "weight": 1 },
+        { "id": "t7", "from": "DB",  "to": "AI",  "weight": 1 }
+      ]
+    },
+    "coloring-schedule": {
+      "name": "Đồ thị xung đột lịch thi (Graph Coloring — 7 đỉnh)",
+      "directed": false,
+      "weighted": false,
+      "nodes": [
+        { "id": "A", "label": "A", "rx": 0.50, "ry": 0.16 },
+        { "id": "B", "label": "B", "rx": 0.24, "ry": 0.34 },
+        { "id": "C", "label": "C", "rx": 0.76, "ry": 0.34 },
+        { "id": "D", "label": "D", "rx": 0.50, "ry": 0.50 },
+        { "id": "E", "label": "E", "rx": 0.22, "ry": 0.74 },
+        { "id": "F", "label": "F", "rx": 0.78, "ry": 0.74 },
+        { "id": "G", "label": "G", "rx": 0.50, "ry": 0.86 }
+      ],
+      "edges": [
+        { "id": "cl1", "from": "A", "to": "B", "weight": 1 },
+        { "id": "cl2", "from": "A", "to": "C", "weight": 1 },
+        { "id": "cl3", "from": "A", "to": "D", "weight": 1 },
+        { "id": "cl4", "from": "B", "to": "D", "weight": 1 },
+        { "id": "cl5", "from": "C", "to": "D", "weight": 1 },
+        { "id": "cl6", "from": "B", "to": "E", "weight": 1 },
+        { "id": "cl7", "from": "D", "to": "E", "weight": 1 },
+        { "id": "cl8", "from": "D", "to": "F", "weight": 1 },
+        { "id": "cl9", "from": "C", "to": "F", "weight": 1 },
+        { "id": "cl10", "from": "E", "to": "G", "weight": 1 },
+        { "id": "cl11", "from": "F", "to": "G", "weight": 1 }
+      ]
+    },
+    "bridges-network": {
+      "name": "Mạng có Đỉnh khớp & Cạnh cầu (Tarjan — 8 đỉnh)",
+      "directed": false,
+      "weighted": false,
+      "nodes": [
+        { "id": "1", "label": "1", "rx": 0.14, "ry": 0.26 },
+        { "id": "2", "label": "2", "rx": 0.14, "ry": 0.74 },
+        { "id": "3", "label": "3", "rx": 0.34, "ry": 0.50 },
+        { "id": "4", "label": "4", "rx": 0.54, "ry": 0.50 },
+        { "id": "5", "label": "5", "rx": 0.72, "ry": 0.24 },
+        { "id": "6", "label": "6", "rx": 0.88, "ry": 0.42 },
+        { "id": "7", "label": "7", "rx": 0.72, "ry": 0.76 },
+        { "id": "8", "label": "8", "rx": 0.88, "ry": 0.76 }
+      ],
+      "edges": [
+        { "id": "br1", "from": "1", "to": "2", "weight": 1 },
+        { "id": "br2", "from": "1", "to": "3", "weight": 1 },
+        { "id": "br3", "from": "2", "to": "3", "weight": 1 },
+        { "id": "br4", "from": "3", "to": "4", "weight": 1 },
+        { "id": "br5", "from": "4", "to": "5", "weight": 1 },
+        { "id": "br6", "from": "5", "to": "6", "weight": 1 },
+        { "id": "br7", "from": "4", "to": "6", "weight": 1 },
+        { "id": "br8", "from": "4", "to": "7", "weight": 1 },
+        { "id": "br9", "from": "7", "to": "8", "weight": 1 }
+      ]
+    },
+    "binary-tree": {
+      "name": "Cây nhị phân 7 đỉnh (Tree & Prüfer / Traversal)",
+      "directed": false,
+      "weighted": false,
+      "nodes": [
+        { "id": "1", "label": "1", "rx": 0.50, "ry": 0.16 },
+        { "id": "2", "label": "2", "rx": 0.28, "ry": 0.46 },
+        { "id": "3", "label": "3", "rx": 0.72, "ry": 0.46 },
+        { "id": "4", "label": "4", "rx": 0.16, "ry": 0.78 },
+        { "id": "5", "label": "5", "rx": 0.40, "ry": 0.78 },
+        { "id": "6", "label": "6", "rx": 0.60, "ry": 0.78 },
+        { "id": "7", "label": "7", "rx": 0.84, "ry": 0.78 }
+      ],
+      "edges": [
+        { "id": "tr1", "from": "1", "to": "2", "weight": 1 },
+        { "id": "tr2", "from": "1", "to": "3", "weight": 1 },
+        { "id": "tr3", "from": "2", "to": "4", "weight": 1 },
+        { "id": "tr4", "from": "2", "to": "5", "weight": 1 },
+        { "id": "tr5", "from": "3", "to": "6", "weight": 1 },
+        { "id": "tr6", "from": "3", "to": "7", "weight": 1 }
+      ]
     }
   },
   "modules": {
@@ -431,6 +529,101 @@
         "Kết thúc: Không còn đường tăng luồng → trả về MaxFlow"
       ],
       "defaultPreset": "flow-network"
+    },
+    "topo-sort": {
+      "title": "Sắp xếp Tô-pô (Topological Sort — Kahn & DFS)",
+      "summary": "Sắp xếp Tô-pô tìm một thứ tự tuyến tính của các đỉnh trên đồ thị có hướng không chu trình (DAG) sao cho với mọi cung u → v, đỉnh u luôn đứng trước đỉnh v. Ứng dụng lập lịch môn học tiên quyết, biên dịch build dependency và PERT/CPM.",
+      "keyPoints": [
+        "Đồ thị có thứ tự Tô-pô khi và chỉ khi nó là DAG (Directed Acyclic Graph — không chứa chu trình có hướng).",
+        "Thuật toán Kahn (O(V + E)): Dùng Hàng đợi chứa các đỉnh có bậc vào deg⁻ = 0; nếu kết quả ít hơn |V| đỉnh ⇒ có chu trình!",
+        "Thuật toán DFS 3 màu (Trắng/Xám/Đen): Gặp đỉnh Xám đang trên nhánh đệ quy ⇒ phát hiện chu trình; đảo ngược thứ tự hoàn tất (Post-order) thu được thứ tự Tô-pô."
+      ],
+      "pseudocodeKahn": [
+        "Tính bậc vào inDeg[v] cho mọi đỉnh; Q = {v | inDeg[v] == 0}; Order = []",
+        "while Q không rỗng:",
+        "    u = Q.dequeue(); Order.append(u)",
+        "    for mỗi cung u → v: inDeg[v] -= 1",
+        "        if inDeg[v] == 0 → Q.enqueue(v)",
+        "if |Order| < |V| → Phát hiện CHU TRÌNH! Ngược lại trả về Order"
+      ],
+      "pseudocodeDfs": [
+        "Tô màu Trắng (0) mọi đỉnh; Stack = []",
+        "function DFS(u): color[u] = Xám (1)",
+        "    for mỗi cung u → v: if color[v] == Xám → PHÁT HIỆN CHU TRÌNH!",
+        "        if color[v] == Trắng → DFS(v)",
+        "    color[u] = Đen (2); Stack.push(u)",
+        "Đảo ngược Stack thu được thứ tự Tô-pô hợp lệ"
+      ],
+      "defaultPreset": "dag-courses"
+    },
+    "coloring": {
+      "title": "Tô màu đồ thị (Graph Coloring — Greedy & Welsh-Powell)",
+      "summary": "Tô màu đỉnh sao cho không có hai đỉnh kề nhau nào mang cùng một màu, với mục tiêu dùng ít màu nhất có thể. Số màu ít nhất gọi là Sắc số χ(G) (Chromatic Number). Ứng dụng xếp lịch thi, phân bổ thanh ghi CPU và tần số vô tuyến.",
+      "keyPoints": [
+        "Thuật toán Tham lam (Greedy): Duyệt lần lượt từng đỉnh và gán màu nhỏ nhất chưa xuất hiện ở các đỉnh kề.",
+        "Thuật toán Welsh-Powell: Sắp xếp đỉnh theo bậc giảm dần, mỗi lượt gom tối đa các đỉnh không kề nhau vào cùng 1 màu (Independent Set) → thường tốt hơn Greedy thông thường.",
+        "Định lý Brook: χ(G) ≤ Δ(G) + 1 (với Δ là bậc lớn nhất); Đồ thị 2 phía có χ(G) = 2; Đồ thị đầy đủ Kₙ có χ(Kₙ) = n."
+      ],
+      "pseudocodeWelsh": [
+        "Sắp xếp tập đỉnh V theo bậc giảm dần; color = 1",
+        "while còn đỉnh chưa tô màu:",
+        "    for mỗi đỉnh u chưa tô trong danh sách đã sắp:",
+        "        if không có đỉnh kề nào của u mang màu color → gán Color[u] = color",
+        "    color += 1  // Chuyển sang lớp màu tiếp theo",
+        "Trả về số màu đã sử dụng (cận trên của sắc số χ(G))"
+      ],
+      "pseudocodeGreedy": [
+        "Khởi tạo Color[*] = null cho mọi đỉnh",
+        "for mỗi đỉnh u theo thứ tự danh sách:",
+        "    Forbidden = { Color[v] | v kề u và v đã tô }",
+        "    Chọn c nhỏ nhất sao cho c ∉ Forbidden; Color[u] = c",
+        "Lặp đến hết tất cả các đỉnh",
+        "Kết thúc: trả về tổng số màu đã dùng"
+      ],
+      "defaultPreset": "coloring-schedule"
+    },
+    "articulation-bridges": {
+      "title": "Đỉnh khớp & Cạnh cầu (Articulation Points & Bridges — Tarjan)",
+      "summary": "Đỉnh khớp (Articulation Point / Cut Vertex) là đỉnh mà khi xóa nó cùng các cạnh liên thuộc sẽ làm tăng số thành phần liên thông của đồ thị. Cạnh cầu (Bridge) là cạnh mà khi xóa đi sẽ tách đồ thị thành nhiều mảnh hơn. Rất quan trọng trong đánh giá điểm yếu (Single Point of Failure) của mạng máy tính.",
+      "keyPoints": [
+        "disc[u]: Thời điểm thăm đỉnh u lần đầu trong DFS.",
+        "low[u]: Giá trị disc nhỏ nhất có thể vươn tới từ cây con gốc u (qua các cạnh ngược Back Edge).",
+        "Cạnh cầu (u, v): low[v] > disc[u] (nhánh con v không có đường vòng ngược lên u hoặc tổ tiên của u).",
+        "Đỉnh khớp u: Hoặc u là gốc DFS có ≥ 2 nhánh con độc lập, hoặc tồn tại con v thỏa low[v] ≥ disc[u]."
+      ],
+      "pseudocode": [
+        "Khởi tạo disc[*] = low[*] = 0, parent[*] = null, timer = 0",
+        "function DFS(u): disc[u] = low[u] = ++timer",
+        "    for mỗi đỉnh kề v của u: if v chưa thăm → parent[v] = u; DFS(v)",
+        "        low[u] = min(low[u], low[v])",
+        "        if low[v] > disc[u] → (u, v) là CẦU; if low[v] ≥ disc[u] → u là ĐỈNH KHỚP",
+        "    else if v ≠ parent[u] → low[u] = min(low[u], disc[v])  // Cạnh ngược",
+        "Kết thúc: tổng hợp tập Đỉnh khớp và tập Cạnh cầu"
+      ],
+      "defaultPreset": "bridges-network"
+    },
+    "tree-sim": {
+      "title": "Cây, Mã hóa Prüfer & Duyệt Cây (Trees & Traversals)",
+      "summary": "Cây (Tree) là đồ thị vô hướng liên thông không chu trình. Với |V| đỉnh, một cây luôn có đúng |V| - 1 cạnh và duy nhất một đường đi đơn giữa hai đỉnh bất kỳ. Mọi cây có nhãn gồm n đỉnh (n ≥ 2) tương ứng 1-1 với một dãy Mã Prüfer độ dài n - 2 (Định lý Cayley: có nⁿ⁻² cây khung).",
+      "keyPoints": [
+        "3 điều kiện tương đương của Cây: Liên thông + Không chu trình + |E| = |V| - 1.",
+        "Mã hóa Prüfer: Lặp n - 2 lần, mỗi lần chọn lá (bậc 1) có nhãn nhỏ nhất, ghi nhãn đỉnh kề nó vào mã rồi xóa lá đó.",
+        "Duyệt cây có gốc: Tiền tự Preorder (N-L-R), Trung tự Inorder (L-N-R), Hậu tự Postorder (L-R-N)."
+      ],
+      "pseudocodePrufer": [
+        "Kiểm tra 3 tính chất Cây: Liên thông, Không chu trình, |E| = |V| - 1",
+        "Nếu là Cây: lặp |V| - 2 lần tìm lá u (deg[u] = 1) có nhãn nhỏ nhất",
+        "    Ghi nhãn đỉnh kề v của u vào mã Prüfer; xóa u và giảm deg[v]",
+        "Nếu chưa phải Cây: chạy BFS trích xuất Cây khung (Spanning Tree)"
+      ],
+      "pseudocodeTraversal": [
+        "Xây dựng cây có gốc từ đỉnh Root (sắp xếp con trái → phải theo tọa độ X)",
+        "Preorder (N-L-R): Thăm gốc u → Duyệt các nhánh con",
+        "Inorder (L-N-R): Duyệt nhánh con trái → Thăm gốc u → Duyệt các nhánh còn lại",
+        "Postorder (L-R-N): Duyệt toàn bộ nhánh con → Thăm gốc u",
+        "Trả về dãy thứ tự thăm các nút trên cây"
+      ],
+      "defaultPreset": "binary-tree"
     }
   }
 }

@@ -200,6 +200,52 @@
         "3. Đối chiếu cột quy tắc Rk trùng khớp trong Bảng quyết định",
         "4. Kích hoạt hành động kết quả tương ứng với quy tắc Rk"
       ]
+    },
+    "pert-cpm": {
+      "title": "Sơ đồ PERT / CPM & Đường găng (Critical Path Method)",
+      "summary": "PERT/CPM là kỹ thuật lập lịch dự án dựa trên đồ thị mạng công việc (AON/AOA), tính thời gian bắt đầu/kết thúc sớm nhất (ES, EF) và muộn nhất (LS, LF) để tìm Đường găng (Critical Path) — chuỗi công việc có độ dự trữ thời gian Slack = 0 quyết định tổng tiến độ dự án.",
+      "keyPoints": [
+        "Forward Pass: ES(v) = max EF(u) với mọi công việc tiên quyết u; EF(v) = ES(v) + Duration(v).",
+        "Backward Pass: LF(u) = min LS(v) với mọi công việc kế tiếp v; LS(u) = LF(u) - Duration(u).",
+        "Độ dự trữ (Slack / Float) = LS - ES = LF - EF. Mọi công việc có Slack = 0 thuộc Đường găng.",
+        "Ước lượng PERT 3 điểm: Thời gian kỳ vọng tₑ = (O + 4M + P) / 6 (Lạc quan O, Khả dĩ M, Bi quan P)."
+      ],
+      "pseudocode": [
+        "1. Forward Pass (theo thứ tự Tô-pô): tính ES, EF và Tổng thời gian dự án T",
+        "2. Backward Pass (ngược Tô-pô từ T): tính LF và LS cho từng công việc",
+        "3. Tính Slack = LS - ES; tô đỏ các công việc & cung có Slack = 0 (Đường găng)"
+      ]
+    },
+    "uml-sim": {
+      "title": "Mô hình hóa nghiệp vụ & UML (Use Case & Class Diagram)",
+      "summary": "UML (Unified Modeling Language) là ngôn ngữ mô hình hóa chuẩn cho phân tích thiết kế HTTT hướng đối tượng: Sơ đồ Use Case mô tả tương tác giữa Tác nhân (Actor) và chức năng hệ thống, còn Sơ đồ Lớp (Class Diagram) mô tả cấu trúc tĩnh gồm Lớp, Thuộc tính, Phương thức và các quan hệ.",
+      "keyPoints": [
+        "<<include>>: Quan hệ bắt buộc — Use Case gốc LUÔN gọi Use Case được bao gồm (vd: Đặt hàng <<include>> Đăng nhập).",
+        "<<extend>>: Quan hệ mở rộng tùy chọn — Use Case mở rộng chỉ chạy khi thỏa điều kiện (vd: Áp mã giảm giá <<extend>> Đặt hàng).",
+        "Class Diagram: Kế thừa (Inheritance — mũi tên tam giác rỗng), Kết hợp (Association), Hợp thành (Composition)."
+      ],
+      "pseudocode": [
+        "1. Xác định Tác nhân ngoài (Actor) và Biên hệ thống (System Boundary)",
+        "2. Tách các chức năng dùng chung bằng <<include>> (bắt buộc)",
+        "3. Tách các nhánh ngoại lệ / tùy chọn bằng <<extend>> (có điều kiện)",
+        "4. Chuyển sang thiết kế Sơ đồ Lớp: thuộc tính (-/+/#), phương thức và bội số"
+      ]
+    },
+    "erp-crm-scm": {
+      "title": "Hệ thống doanh nghiệp tích hợp (ERP · CRM · SCM)",
+      "summary": "Doanh nghiệp hiện đại kết nối 3 trụ cột trên CSDL tập trung duy nhất (Single Source of Truth): CRM quản trị khách hàng & bán hàng, ERP điều phối nguồn lực nội bộ (Kho, Tài chính, Kế toán, Sản xuất), và SCM liên kết chuỗi cung ứng với Nhà cung cấp & Logistics.",
+      "keyPoints": [
+        "CRM (Customer Relationship Management): Quản lý khách hàng, đơn đặt hàng, điểm thưởng và chăm sóc hậu mãi.",
+        "ERP (Enterprise Resource Planning): Tích hợp quy trình nội bộ (Kho, Kế toán, Nhân sự, Sản xuất) loại bỏ ốc đảo dữ liệu.",
+        "SCM (Supply Chain Management): Tự động phát lệnh mua hàng (Purchase Order) tới Nhà cung cấp khi tồn kho thiếu hụt và điều phối giao vận."
+      ],
+      "pseudocode": [
+        "1. [CRM] Nhận đơn hàng mới → Xác thực khách hàng & ghi vào CSDL tập trung",
+        "2. [ERP Kho] Kiểm tra tồn kho khả dụng so với số lượng đặt mua",
+        "3. [SCM] Nếu thiếu hàng → Tự động tạo PO đặt Nhà cung cấp; hoặc đặt vận chuyển",
+        "4. [ERP Tài chính] Phát hành hóa đơn, ghi doanh thu & cập nhật tồn kho cuối kỳ",
+        "5. [CRM Hậu mãi] Cộng điểm tích lũy khách hàng & gửi thông báo giao hàng"
+      ]
     }
   }
 }

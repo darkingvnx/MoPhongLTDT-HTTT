@@ -180,6 +180,26 @@
           </button>
 
           <button
+            id="btn-quick-input"
+            type="button"
+            class="px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition-colors"
+            title="Nhập nhanh bằng Danh sách cạnh, Ma trận kề hoặc JSON"
+          >
+            ⚡ Nhập nhanh
+          </button>
+
+          <select
+            id="select-layout"
+            class="text-xs bg-shell text-slate-200 border border-hairline rounded-md px-2 py-1 focus:outline-none focus:border-sky-400"
+            aria-label="Sắp xếp bố cục tự động"
+          >
+            <option value="">Bố cục…</option>
+            <option value="circular">Circular (Tròn)</option>
+            <option value="grid">Grid (Lưới)</option>
+            <option value="force">Force-Directed</option>
+          </select>
+
+          <button
             id="btn-clear-graph"
             type="button"
             class="px-2.5 py-1 text-xs font-medium rounded-md bg-rose-500/10 text-rose-300 border border-rose-500/25 hover:bg-rose-500/20 transition-colors"
@@ -198,7 +218,7 @@
 
         <!-- Hint Chip on Graph Canvas -->
         <div id="canvas-hint" class="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-shell/85 border border-hairline text-[11px] text-slate-300 backdrop-blur-sm">
-          Mẹo: Kéo đỉnh để di chuyển · Nhấn đúp vùng trống để thêm đỉnh · Nhấn đúp cạnh để sửa trọng số
+          Mẹo: Click đỉnh/cạnh để mở Trình sửa thuộc tính · Kéo đỉnh để di chuyển · Bấm "⚡ Nhập nhanh" để dán Ma trận / Danh sách cạnh
         </div>
 
         <!-- Information Systems / Custom DOM Stage -->

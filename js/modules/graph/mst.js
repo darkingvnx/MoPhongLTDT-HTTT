@@ -208,6 +208,7 @@ export function mount(ctx) {
   }
 
   function renderToolbar(g) {
+    if (g.startNodeId && g.nodes.some((n) => n.id === g.startNodeId)) startId = g.startNodeId;
     if (!g.nodes.some((n) => n.id === startId)) startId = g.nodes[0]?.id || null;
     const opts = g.nodes.map((n) => `<option value="${n.id}" ${n.id === startId ? 'selected' : ''}>Gốc ${n.label}</option>`).join('');
     ctx.toolbarSlot.innerHTML = `

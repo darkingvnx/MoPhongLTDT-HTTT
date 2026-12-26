@@ -1,6 +1,7 @@
 /**
  * ERD-to-Relational Mapping & Database Normalization Simulator (UNF -> 1NF -> 2NF -> 3NF).
  */
+import { createErdCustomPanel } from './erd-custom.js';
 
 const NORM_STAGES = [
   {
@@ -82,8 +83,9 @@ export function mount(ctx) {
   const { domStage, player, data } = ctx;
   const info = data.is.modules['erd-norm'];
 
-  let mode = 'norm'; // 'norm' | 'erd'
+  let mode = 'norm'; // 'norm' | 'erd' | 'custom-erd' | 'fd-solver'
   let erdType = '1-N';
+  const customPanel = createErdCustomPanel(ctx);
 
   ctx.setTheoryHtml(`
     <h3 class="text-sm font-semibold text-emerald-300">${info.title}</h3>
@@ -92,9 +94,11 @@ export function mount(ctx) {
 
   function renderToolbar() {
     ctx.toolbarSlot.innerHTML = `
-      <div class="inline-flex rounded-md bg-shell p-0.5 border border-hairline">
-        <button type="button" data-m="norm" class="tool-btn ${mode === 'norm' ? 'active' : ''}">Chuẩn hóa (1NF → 3NF)</button>
-        <button type="button" data-m="erd" class="tool-btn ${mode === 'erd' ? 'active' : ''}">Chuyển đổi ERD (1-1 / 1-N / N-N)</button>
+      <div class="inline-flex flex-wrap rounded-md bg-shell p-0.5 border border-hairline">
+        <button type="button" data-m="norm" class="tool-btn ${mode === 'norm' ? 'active' : ''}">Mẫu 1NF → 3NF</button>
+        <button type="button" data-m="erd" class="tool-btn ${mode === 'erd' ? 'active' : ''}">Mẫu ERD</button>
+        <button type="button" data-m="custom-erd" class="tool-btn ${mode === 'custom-erd' ? 'active' : ''}">+ Nhập ERD tùy chỉnh</button>
+        <button type="button" data-m="fd-solver" class="tool-btn ${mode === 'fd-solver' ? 'active' : ''}">+ Tự giải FD &amp; Tách bảng</button>
       </div>`;
     ctx.toolbarSlot.querySelectorAll('[data-m]').forEach((b) => {
       b.addEventListener('click', () => { mode = b.dataset.m; rebuild(); });
@@ -219,9 +223,17 @@ export function mount(ctx) {
         apply: () => renderNormStage(i),
       }));
       player.setSteps(steps, { goToFirst: true });
-    } else {
+    } else if (mode === 'erd') {
       player.setSteps([]);
       renderErdStage();
+    } else if (mode === 'custom-erd') {
+      player.setSteps([]);
+      customPanel.renderCustomErd();
+      ctx.setNarration('Nhập tên Thực thể, Khóa chính (PK), thuộc tính và loại quan hệ (1-1, 1-N, N-N) để sinh Lược đồ Quan hệ.', 'ERD tùy chỉnh');
+    } else {
+      player.setSteps([]);
+      customPanel.renderFdSolver();
+      ctx.setNarration('Nhập tập thuộc tính R(...) và tập Phụ thuộc hàm F để tự động tính Bao đóng X⁺, Khóa ứng viên và tách bảng 1NF → 3NF.', 'Giải FD');
     }
   }
 

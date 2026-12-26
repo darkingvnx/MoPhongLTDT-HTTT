@@ -1,6 +1,7 @@
 /**
  * Information Systems Pyramid Module (TPS -> MIS -> DSS -> ESS).
- * Simulates how a real-time TPS sales transaction aggregates upward through MIS, DSS, and ESS.
+ * Supports custom transaction entry (product, qty, unit price, branch, timestamp),
+ * custom KPI warning thresholds, and dynamic recalculation across MIS / DSS / ESS.
  */
 
 const vnd = (n) => `${Number(n).toLocaleString('vi-VN')}đ`;
@@ -10,10 +11,11 @@ export function mount(ctx) {
   const info = data.is.modules['is-pyramid'];
 
   let txLog = [
-    { code: 'HD-1001', product: 'Laptop Pro 14', qty: 2, unitPrice: 24000000, branch: 'TP.HCM' },
-    { code: 'HD-1002', product: 'Smartphone X', qty: 5, unitPrice: 11500000, branch: 'Hà Nội' },
+    { code: 'HD-1001', product: 'Laptop Pro 14', qty: 2, unitPrice: 24000000, branch: 'TP.HCM', time: '09:15 26/12' },
+    { code: 'HD-1002', product: 'Smartphone X', qty: 5, unitPrice: 11500000, branch: 'Hà Nội', time: '10:30 26/12' },
   ];
-  let currentTx = { ...info.sampleTransactions[0], code: 'HD-1003' };
+  let currentTx = { ...info.sampleTransactions[0], code: 'HD-1003', time: '14:20 26/12' };
+  let kpiCfg = { quarterTarget: 500000000, initialStock: 40, lowStockAlert: 15, kpiTargetPct: 60 };
   let activeLevel = null;
 
   ctx.setTheoryHtml(`
@@ -23,39 +25,42 @@ export function mount(ctx) {
       ${info.levels.map((l) => `<li><strong class="text-slate-100">${l.id}:</strong> ${l.audience} — ${l.output}</li>`).join('')}
     </ul>`);
   ctx.setPseudocode(info.pseudocode);
-
   ctx.toolbarSlot.innerHTML = `
     <span class="text-xs font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-md">
-      Luồng tổng hợp dữ liệu: TPS → MIS → DSS → ESS
+      Luồng tùy chỉnh: TPS → MIS → DSS → ESS (Kèm ngưỡng cảnh báo KPI)
     </span>`;
 
-  function computeMetrics(tx) {
-    const txVal = tx.qty * tx.unitPrice;
-    const baseRev = txLog.reduce((s, r) => s + r.qty * r.unitPrice, 0);
-    const totalRev = baseRev + txVal;
-    const stockLeft = Math.max(2, 35 - tx.qty);
-    const quarterTarget = 600000000;
-    const kpiPct = Math.min(100, Math.round((totalRev / quarterTarget) * 1000) / 10);
-    const reorderSuggest = stockLeft < 20 ? Math.max(25, tx.qty * 3) : 10;
-    return { txVal, totalRev, stockLeft, quarterTarget, kpiPct, reorderSuggest };
+  function computeMetrics() {
+    const allTx = txLog.some((r) => r.code === currentTx.code) ? txLog : [...txLog, currentTx];
+    const txVal = currentTx.qty * currentTx.unitPrice;
+    const totalRev = allTx.reduce((s, r) => s + r.qty * r.unitPrice, 0);
+    const totalQty = allTx.reduce((s, r) => s + r.qty, 0);
+    const stockLeft = Math.max(0, kpiCfg.initialStock - totalQty);
+    const lowStock = stockLeft <= kpiCfg.lowStockAlert;
+    const kpiPct = Math.min(200, Math.round((totalRev / Math.max(1, kpiCfg.quarterTarget)) * 1000) / 10);
+    const kpiAlert = kpiPct < kpiCfg.kpiTargetPct;
+    const reorderSuggest = lowStock ? Math.max(kpiCfg.lowStockAlert * 2, totalQty) : 10;
+    const byBranch = {};
+    allTx.forEach((r) => { byBranch[r.branch] = (byBranch[r.branch] || 0) + r.qty * r.unitPrice; });
+    const topBranch = Object.entries(byBranch).sort((a, b) => b[1] - a[1])[0] || [currentTx.branch, txVal];
+    return { txVal, totalRev, totalQty, stockLeft, lowStock, kpiPct, kpiAlert, reorderSuggest, byBranch, topBranch };
   }
 
   function renderStage(highlightId = null, payloadText = '') {
-    const m = computeMetrics(currentTx);
+    const m = computeMetrics();
     const tiers = [
-      { id: 'ESS', width: 'w-[44%]', label: 'ESS — Điều hành chiến lược', sub: `KPI quý: ${m.kpiPct}% mục tiêu`, bg: 'border-purple-400/50 bg-purple-500/10 text-purple-200' },
-      { id: 'DSS', width: 'w-[62%]', label: 'DSS — Hỗ trợ ra quyết định (What-If)', sub: `Đề xuất nhập kho: +${m.reorderSuggest} sp`, bg: 'border-sky-400/50 bg-sky-500/10 text-sky-200' },
-      { id: 'MIS', width: 'w-[80%]', label: 'MIS — Báo cáo quản lý định kỳ', sub: `Doanh thu lũy kế: ${vnd(m.totalRev)}`, bg: 'border-emerald-400/50 bg-emerald-500/10 text-emerald-200' },
-      { id: 'TPS', width: 'w-[98%]', label: 'TPS — Xử lý giao dịch hằng ngày', sub: `Đơn ${currentTx.code}: ${currentTx.qty} × ${currentTx.product}`, bg: 'border-amber-400/50 bg-amber-500/10 text-amber-200' },
+      { id: 'ESS', width: 'w-[48%]', label: 'ESS — Điều hành chiến lược', sub: `KPI: ${m.kpiPct}% (${m.kpiAlert ? '⚠ Dưới ngưỡng ' + kpiCfg.kpiTargetPct + '%' : '✓ Đạt chuẩn'})`, bg: m.kpiAlert ? 'border-rose-400/60 bg-rose-500/10 text-rose-200' : 'border-purple-400/50 bg-purple-500/10 text-purple-200' },
+      { id: 'DSS', width: 'w-[66%]', label: 'DSS — Phân tích What-If', sub: `Đề xuất nhập kho: +${m.reorderSuggest} sp · Top: ${m.topBranch[0]}`, bg: 'border-sky-400/50 bg-sky-500/10 text-sky-200' },
+      { id: 'MIS', width: 'w-[82%]', label: 'MIS — Báo cáo quản lý', sub: `Tổng: ${vnd(m.totalRev)} · Kho: ${m.stockLeft} sp ${m.lowStock ? '(⚠ Thấp!)' : ''}`, bg: m.lowStock ? 'border-amber-400/70 bg-amber-500/15 text-amber-200' : 'border-emerald-400/50 bg-emerald-500/10 text-emerald-200' },
+      { id: 'TPS', width: 'w-[98%]', label: 'TPS — Xử lý giao dịch', sub: `${currentTx.code} (${currentTx.time}): ${currentTx.qty} × ${currentTx.product}`, bg: 'border-amber-400/50 bg-amber-500/10 text-amber-200' },
     ];
 
     const pyramidHtml = tiers.map((t, i) => {
-      const isAct = highlightId === t.id;
-      const ring = isAct ? 'ring-2 ring-amber-400 scale-[1.02] shadow-lg shadow-amber-500/15' : 'opacity-90 hover:opacity-100';
+      const ring = highlightId === t.id ? 'ring-2 ring-amber-400 scale-[1.02] shadow-lg' : 'opacity-90 hover:opacity-100';
       return `
-        <button type="button" data-tier="${t.id}" class="${t.width} mx-auto block rounded-lg border px-4 py-3 text-center transition-all cursor-pointer ${t.bg} ${ring}">
+        <button type="button" data-tier="${t.id}" class="${t.width} mx-auto block rounded-lg border px-4 py-2.5 text-center transition-all cursor-pointer ${t.bg} ${ring}">
           <div class="text-xs font-bold tracking-wide">${t.label}</div>
-          <div class="text-[11px] font-mono opacity-85 mt-0.5">${t.sub}</div>
+          <div class="text-[11px] font-mono opacity-90 mt-0.5">${t.sub}</div>
         </button>
         ${i < tiers.length - 1 ? `<div class="text-center text-xs ${highlightId === tiers[i].id ? 'text-amber-300 font-bold' : 'text-slate-600'}">▲</div>` : ''}`;
     }).join('');
@@ -63,124 +68,138 @@ export function mount(ctx) {
     const presetOpts = info.sampleTransactions.map((s) => `<option value="${s.id}" ${s.product === currentTx.product ? 'selected' : ''}>${s.label}</option>`).join('');
 
     domStage.innerHTML = `
-      <div class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-7 rounded-xl bg-panel border border-hairline p-5 space-y-2">
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-sm font-semibold text-slate-100">Kim tự tháp Phân cấp HTTT</h2>
-            <span class="text-[11px] text-slate-400">Click từng tầng để xem chi tiết</span>
+      <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-xl bg-panel border border-hairline p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-100">Kim tự tháp Phân cấp HTTT</h2>
+              <span class="text-[11px] text-slate-400">Click từng tầng để xem phản ứng dữ liệu</span>
+            </div>
+            <div class="space-y-1 py-1.5">${pyramidHtml}</div>
+            ${payloadText ? `<div class="rounded-lg bg-shell border border-amber-400/40 p-2.5 text-xs text-amber-200 leading-relaxed">${payloadText}</div>` : ''}
           </div>
-          <div class="space-y-1.5 py-2">${pyramidHtml}</div>
-          ${payloadText ? `<div class="mt-3 rounded-lg bg-shell border border-amber-400/40 p-3 text-xs text-amber-200 leading-relaxed">${payloadText}</div>` : ''}
+          <div class="rounded-xl bg-panel border border-hairline p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-sky-300">Sổ giao dịch TPS (${txLog.length} đơn đã ghi)</h3>
+              <button type="button" id="pyr-clear-log" class="text-[11px] text-rose-300 hover:underline">Đặt lại sổ</button>
+            </div>
+            <div class="overflow-x-auto custom-scroll">
+              <table class="sim-table text-[11px]">
+                <thead><tr><th>Mã</th><th>Thời gian</th><th>Sản phẩm</th><th>SL</th><th>Chi nhánh</th><th>Thành tiền</th></tr></thead>
+                <tbody>
+                  ${txLog.map((r) => `<tr><td class="font-mono text-amber-300">${r.code}</td><td class="font-mono text-slate-400">${r.time}</td><td class="text-left">${r.product}</td><td class="font-mono">${r.qty}</td><td>${r.branch}</td><td class="font-mono text-emerald-300">${vnd(r.qty * r.unitPrice)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
-        <div class="lg:col-span-5 rounded-xl bg-panel border border-hairline p-4 space-y-3">
-          <h3 class="text-sm font-semibold text-amber-300">Nhập giao dịch mẫu (Tầng TPS)</h3>
-          <select id="pyr-preset" class="w-full text-xs bg-shell text-slate-200 border border-hairline rounded-md px-2.5 py-1.5">${presetOpts}</select>
-          <form id="pyr-form" class="space-y-2.5 text-xs">
-            <div>
-              <label class="text-slate-400 block mb-1">Sản phẩm</label>
-              <input id="pyr-prod" value="${currentTx.product}" class="w-full bg-shell border border-hairline rounded px-2.5 py-1.5 text-slate-100" required />
-            </div>
+        <div class="lg:col-span-5 space-y-4 text-xs">
+          <div class="rounded-xl bg-panel border border-hairline p-4 space-y-2.5">
+            <h3 class="text-sm font-semibold text-amber-300">1. Nhập giao dịch tùy chỉnh (TPS)</h3>
+            <select id="pyr-preset" class="w-full bg-shell text-slate-200 border border-hairline rounded px-2 py-1.5">${presetOpts}</select>
+            <form id="pyr-form" class="space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-slate-400 block mb-0.5">Sản phẩm</label><input id="pyr-prod" value="${currentTx.product}" class="w-full bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
+                <div><label class="text-slate-400 block mb-0.5">Thời gian</label><input id="pyr-time" value="${currentTx.time}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div><label class="text-slate-400 block mb-0.5">Số lượng</label><input id="pyr-qty" type="number" min="1" max="999" value="${currentTx.qty}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
+                <div class="col-span-2"><label class="text-slate-400 block mb-0.5">Đơn giá (VNĐ)</label><input id="pyr-price" type="number" min="1000" step="100000" value="${currentTx.unitPrice}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required /></div>
+              </div>
+              <div>
+                <label class="text-slate-400 block mb-0.5">Chi nhánh</label>
+                <input id="pyr-branch" list="pyr-branches" value="${currentTx.branch}" class="w-full bg-shell border border-hairline rounded px-2 py-1 text-slate-100" required />
+                <datalist id="pyr-branches"><option value="TP.HCM"></option><option value="Hà Nội"></option><option value="Đà Nẵng"></option><option value="Cần Thơ"></option></datalist>
+              </div>
+              <button type="submit" class="w-full py-2 rounded-md bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400">
+                + Ghi nhận TPS &amp; Chạy mô phỏng
+              </button>
+            </form>
+          </div>
+
+          <div class="rounded-xl bg-panel border border-hairline p-4 space-y-2">
+            <h3 class="text-sm font-semibold text-purple-300">2. Ngưỡng cảnh báo KPI (MIS / ESS)</h3>
             <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-slate-400 block mb-1">Số lượng</label>
-                <input id="pyr-qty" type="number" min="1" max="500" value="${currentTx.qty}" class="w-full font-mono bg-shell border border-hairline rounded px-2.5 py-1.5 text-slate-100" required />
-              </div>
-              <div>
-                <label class="text-slate-400 block mb-1">Đơn giá (VNĐ)</label>
-                <input id="pyr-price" type="number" min="10000" step="100000" value="${currentTx.unitPrice}" class="w-full font-mono bg-shell border border-hairline rounded px-2.5 py-1.5 text-slate-100" required />
-              </div>
+              <div><label class="text-slate-400 block mb-0.5">Mục tiêu quý (VNĐ)</label><input id="kpi-target" type="number" step="50000000" value="${kpiCfg.quarterTarget}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" /></div>
+              <div><label class="text-slate-400 block mb-0.5">Ngưỡng đạt KPI (%)</label><input id="kpi-pct" type="number" min="5" max="100" value="${kpiCfg.kpiTargetPct}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" /></div>
+              <div><label class="text-slate-400 block mb-0.5">Tồn kho đầu kỳ</label><input id="kpi-init-stock" type="number" min="1" value="${kpiCfg.initialStock}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" /></div>
+              <div><label class="text-slate-400 block mb-0.5">Cảnh báo tồn thấp ≤</label><input id="kpi-low-stock" type="number" min="1" value="${kpiCfg.lowStockAlert}" class="w-full font-mono bg-shell border border-hairline rounded px-2 py-1 text-slate-100" /></div>
             </div>
-            <div>
-              <label class="text-slate-400 block mb-1">Chi nhánh</label>
-              <select id="pyr-branch" class="w-full bg-shell border border-hairline rounded px-2.5 py-1.5 text-slate-100">
-                ${['TP.HCM', 'Hà Nội', 'Đà Nẵng'].map((b) => `<option ${b === currentTx.branch ? 'selected' : ''}>${b}</option>`).join('')}
-              </select>
-            </div>
-            <button type="submit" class="w-full py-2 rounded-md bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition-colors">
-              Ghi nhận TPS &amp; Chạy mô phỏng lên ESS
+            <button type="button" id="kpi-apply" class="w-full py-1.5 rounded-md bg-purple-500/20 border border-purple-400/40 text-purple-200 font-semibold hover:bg-purple-500/30">
+              Cập nhật ngưỡng cảnh báo
             </button>
-          </form>
+          </div>
         </div>
       </div>`;
 
-    domStage.querySelectorAll('[data-tier]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeLevel = btn.dataset.tier;
-        renderInspector(activeLevel);
-        renderStage(activeLevel);
-      });
-    });
-
+    domStage.querySelectorAll('[data-tier]').forEach((b) => b.addEventListener('click', () => { activeLevel = b.dataset.tier; renderInspector(activeLevel); renderStage(activeLevel); }));
     domStage.querySelector('#pyr-preset')?.addEventListener('change', (e) => {
-      const found = info.sampleTransactions.find((s) => s.id === e.target.value);
-      if (found) {
-        currentTx = { ...found, code: `HD-${1003 + txLog.length}` };
-        setupSteps(false);
-      }
+      const f = info.sampleTransactions.find((s) => s.id === e.target.value);
+      if (f) { currentTx = { ...f, code: `HD-${1001 + txLog.length}`, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }; setupSteps(false); }
     });
-
     domStage.querySelector('#pyr-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       currentTx = {
-        code: `HD-${1003 + txLog.length}`,
+        code: `HD-${1001 + txLog.length}`,
         product: domStage.querySelector('#pyr-prod').value.trim(),
+        time: domStage.querySelector('#pyr-time').value.trim(),
         qty: Math.max(1, Number(domStage.querySelector('#pyr-qty').value)),
         unitPrice: Math.max(1000, Number(domStage.querySelector('#pyr-price').value)),
-        branch: domStage.querySelector('#pyr-branch').value,
+        branch: domStage.querySelector('#pyr-branch').value.trim(),
       };
-      txLog = [...txLog.slice(-4), currentTx];
+      txLog = [...txLog, currentTx];
       setupSteps(true);
+    });
+    domStage.querySelector('#kpi-apply')?.addEventListener('click', () => {
+      kpiCfg = {
+        quarterTarget: Math.max(1000000, Number(domStage.querySelector('#kpi-target').value) || 500000000),
+        kpiTargetPct: Math.max(5, Math.min(100, Number(domStage.querySelector('#kpi-pct').value) || 60)),
+        initialStock: Math.max(1, Number(domStage.querySelector('#kpi-init-stock').value) || 40),
+        lowStockAlert: Math.max(1, Number(domStage.querySelector('#kpi-low-stock').value) || 15),
+      };
+      setupSteps(false);
+      ctx.showToast('Đã cập nhật ngưỡng KPI — báo cáo MIS/DSS/ESS đã tự động tính lại');
+    });
+    domStage.querySelector('#pyr-clear-log')?.addEventListener('click', () => {
+      txLog = [txLog[0]]; setupSteps(false); ctx.showToast('Đã đặt lại sổ giao dịch TPS');
     });
   }
 
   function renderInspector(levelId = null) {
     const lv = info.levels.find((l) => l.id === levelId) || info.levels[3];
-    const m = computeMetrics(currentTx);
+    const m = computeMetrics();
+    const branchRows = Object.entries(m.byBranch).map(([b, v]) => `<div class="flex justify-between"><span class="text-slate-400">${b}:</span><span class="font-mono text-sky-300">${vnd(v)}</span></div>`).join('');
     ctx.setStateHtml(`
       <div class="rounded-lg bg-shell border border-hairline p-3 space-y-1.5 text-xs">
         <div class="font-semibold text-emerald-300">${lv.name}</div>
         <div><span class="text-slate-400">Đối tượng:</span> <span class="text-slate-200">${lv.audience}</span></div>
-        <div><span class="text-slate-400">Đầu vào:</span> <span class="text-slate-200">${lv.input}</span></div>
         <div><span class="text-slate-400">Đầu ra:</span> <span class="text-sky-200">${lv.output}</span></div>
       </div>
-      <div class="rounded-lg bg-shell border border-hairline p-2.5 space-y-1.5 text-xs">
-        <div class="font-semibold text-slate-200">Dữ liệu tổng hợp hiện tại</div>
-        <div class="flex justify-between"><span class="text-slate-400">Giá trị đơn mới:</span><span class="font-mono text-amber-300">${vnd(m.txVal)}</span></div>
+      <div class="rounded-lg bg-shell border border-hairline p-2.5 space-y-1 text-xs">
+        <div class="font-semibold text-slate-200">Chỉ số MIS / DSS / ESS thực tế</div>
         <div class="flex justify-between"><span class="text-slate-400">Doanh thu lũy kế:</span><span class="font-mono text-emerald-300">${vnd(m.totalRev)}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Tồn kho còn lại:</span><span class="font-mono text-sky-300">${m.stockLeft} sp</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Hoàn thành KPI quý:</span><span class="font-mono text-purple-300">${m.kpiPct}%</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Tồn kho còn lại:</span><span class="font-mono ${m.lowStock ? 'text-rose-300 font-bold' : 'text-sky-300'}">${m.stockLeft} sp</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Hoàn thành KPI:</span><span class="font-mono ${m.kpiAlert ? 'text-rose-300 font-bold' : 'text-purple-300'}">${m.kpiPct}% / ${kpiCfg.kpiTargetPct}%</span></div>
+      </div>
+      <div class="rounded-lg bg-shell border border-hairline p-2.5 space-y-1 text-xs">
+        <div class="font-semibold text-amber-300">Doanh thu theo chi nhánh (MIS)</div>
+        ${branchRows}
       </div>`);
   }
 
   function setupSteps(autoPlay) {
-    const m = computeMetrics(currentTx);
+    const m = computeMetrics();
     const steps = [
-      {
-        line: 0,
-        text: `[TPS] Thu ngân chi nhánh ${currentTx.branch} lập hóa đơn ${currentTx.code}: ${currentTx.qty} × ${currentTx.product} = ${vnd(m.txVal)}. CSDL giao dịch trừ tồn kho còn ${m.stockLeft} sp.`,
-        apply() { renderInspector('TPS'); renderStage('TPS', `<strong>Tầng TPS ghi nhận:</strong> Hóa đơn ${currentTx.code} (${vnd(m.txVal)}) đã lưu vào CSDL tác nghiệp, tồn kho còn ${m.stockLeft} sản phẩm.`); },
-      },
-      {
-        line: 1,
-        text: `[MIS] Hệ thống tự động tổng hợp hóa đơn vào Báo cáo doanh thu định kỳ: tổng lũy kế đạt ${vnd(m.totalRev)}. ${m.stockLeft < 20 ? 'Phát cảnh báo tồn kho thấp!' : 'Tồn kho trong ngưỡng an toàn.'}`,
-        apply() { renderInspector('MIS'); renderStage('MIS', `<strong>Tầng MIS tổng hợp:</strong> Báo cáo tuần cập nhật doanh thu ${vnd(m.totalRev)} tại ${currentTx.branch}. Trạng thái kho: ${m.stockLeft < 20 ? 'Cảnh báo sắp hết hàng' : 'Ổn định'}.`); },
-      },
-      {
-        line: 2,
-        text: `[DSS] Chạy mô phỏng What-If trên tốc độ tiêu thụ ${currentTx.product}: đề xuất nhập bổ sung ${m.reorderSuggest} sản phẩm và tối ưu biên lợi nhuận 12%.`,
-        apply() { renderInspector('DSS'); renderStage('DSS', `<strong>Tầng DSS phân tích What-If:</strong> Nếu nhập thêm ${m.reorderSuggest} sản phẩm ngay tuần này, xác suất thiếu hàng giảm từ 38% xuống dưới 5%.`); },
-      },
-      {
-        line: 3,
-        text: `[ESS] Bảng điều khiển Ban giám đốc cập nhật tiến độ KPI quý đạt ${m.kpiPct}% (mục tiêu ${vnd(m.quarterTarget)}), đề xuất mở rộng nguồn lực cho chi nhánh ${currentTx.branch}.`,
-        apply() { renderInspector('ESS'); renderStage('ESS', `<strong>Tầng ESS điều hành:</strong> Tiến độ doanh thu quý đạt ${m.kpiPct}%. Xu hướng tăng trưởng tích cực tại khu vực ${currentTx.branch}.`); },
-      },
+      { line: 0, text: `[TPS — ${currentTx.time}] Ghi nhận hóa đơn ${currentTx.code} tại ${currentTx.branch}: ${currentTx.qty} × ${currentTx.product} = ${vnd(m.txVal)}. Tồn kho còn ${m.stockLeft} sp.`, apply() { renderInspector('TPS'); renderStage('TPS', `<strong>Tầng TPS:</strong> Đã lưu ${currentTx.code} (${vnd(m.txVal)}) lúc ${currentTx.time}.`); } },
+      { line: 1, text: `[MIS] Tổng hợp ${txLog.length} giao dịch: doanh thu đạt ${vnd(m.totalRev)}. ${m.lowStock ? `CẢNH BÁO: Tồn kho (${m.stockLeft}) ≤ ngưỡng (${kpiCfg.lowStockAlert})!` : 'Tồn kho an toàn.'}`, apply() { renderInspector('MIS'); renderStage('MIS', `<strong>Tầng MIS:</strong> Doanh thu lũy kế ${vnd(m.totalRev)}. ${m.lowStock ? `⚠ Cảnh báo tồn kho thấp (${m.stockLeft} ≤ ${kpiCfg.lowStockAlert})!` : 'Kho ổn định.'}`); } },
+      { line: 2, text: `[DSS] What-If: chi nhánh dẫn đầu là ${m.topBranch[0]} (${vnd(m.topBranch[1])}). Đề xuất nhập bổ sung +${m.reorderSuggest} sản phẩm.`, apply() { renderInspector('DSS'); renderStage('DSS', `<strong>Tầng DSS:</strong> Mô phỏng đề xuất nhập +${m.reorderSuggest} sản phẩm và phân bổ hàng ưu tiên về ${m.topBranch[0]}.`); } },
+      { line: 3, text: `[ESS] KPI quý đạt ${m.kpiPct}% (mục tiêu ${vnd(kpiCfg.quarterTarget)}). ${m.kpiAlert ? `CẢNH BÁO: Chưa đạt ngưỡng ${kpiCfg.kpiTargetPct}%!` : `Vượt ngưỡng mục tiêu ${kpiCfg.kpiTargetPct}%!`}`, apply() { renderInspector('ESS'); renderStage('ESS', `<strong>Tầng ESS:</strong> KPI ${m.kpiPct}% (${m.kpiAlert ? '⚠ Dưới ngưỡng cảnh báo — cần kích cầu!' : '✓ Đạt/vượt kế hoạch chiến lược!'}).`); } },
     ];
     player.setSteps(steps);
     renderInspector('TPS');
     renderStage(null);
-    ctx.setNarration('Nhập giao dịch mẫu bên phải rồi bấm "Ghi nhận TPS" hoặc bấm "Chạy" ở thanh điều khiển để xem dữ liệu đi từ TPS lên ESS.', 'Sẵn sàng');
+    ctx.setNarration('Nhập giao dịch mới hoặc thay đổi ngưỡng KPI bên phải để thấy MIS/DSS/ESS biến đổi tự động.', 'Sẵn sàng');
     if (autoPlay) player.play();
   }
 

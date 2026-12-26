@@ -4,12 +4,15 @@
  * - Classic DFD Error Inspector: Black Hole, Miracle, and Gray Hole
  */
 
+import { createDfdBuilder } from './dfd-builder.js';
+
 export function mount(ctx) {
   const { domStage, player, data } = ctx;
   const info = data.is.modules['dfd-sim'];
 
-  let viewMode = 'level1'; // 'level0' | 'level1' | 'errors'
+  let viewMode = 'level1'; // 'level0' | 'level1' | 'errors' | 'builder'
   let errorCase = 'blackhole';
+  const builder = createDfdBuilder(ctx);
 
   ctx.setTheoryHtml(`
     <h3 class="text-sm font-semibold text-emerald-300">${info.title}</h3>
@@ -22,9 +25,10 @@ export function mount(ctx) {
   function renderToolbar() {
     ctx.toolbarSlot.innerHTML = `
       <div class="inline-flex rounded-md bg-shell p-0.5 border border-hairline">
-        <button type="button" data-v="level0" class="tool-btn ${viewMode === 'level0' ? 'active' : ''}">DFD Mức 0 (Context)</button>
+        <button type="button" data-v="level0" class="tool-btn ${viewMode === 'level0' ? 'active' : ''}">DFD Mức 0</button>
         <button type="button" data-v="level1" class="tool-btn ${viewMode === 'level1' ? 'active' : ''}">DFD Mức 1</button>
-        <button type="button" data-v="errors" class="tool-btn ${viewMode === 'errors' ? 'active' : ''}">Lỗi sai DFD</button>
+        <button type="button" data-v="errors" class="tool-btn ${viewMode === 'errors' ? 'active' : ''}">Lỗi mẫu</button>
+        <button type="button" data-v="builder" class="tool-btn ${viewMode === 'builder' ? 'active' : ''}">+ Tự tạo &amp; Kiểm tra lỗi</button>
       </div>`;
     ctx.toolbarSlot.querySelectorAll('[data-v]').forEach((b) => {
       b.addEventListener('click', () => { viewMode = b.dataset.v; rebuild(); });
@@ -252,6 +256,10 @@ export function mount(ctx) {
       renderLevel1(-1);
       ctx.setStateHtml('<div class="rounded-lg bg-shell border border-hairline p-3 text-xs text-slate-300 space-y-1"><div><strong class="text-emerald-300">4 ký hiệu DFD:</strong></div><div>• Hình chữ nhật: Thực thể ngoài (External Entity)</div><div>• Hình bo góc đánh số: Tiến trình (Process 1.0, 2.0)</div><div>• Thanh mở phải: Kho dữ liệu (D1, D2)</div><div>• Mũi tên có nhãn: Luồng dữ liệu (Data Flow)</div></div>');
       ctx.setNarration('DFD Mức 1 phân rã Hệ thống bán hàng thành 2 tiến trình và 2 kho dữ liệu. Bấm "Chạy" để theo dõi gói dữ liệu.', 'Mức 1');
+    } else if (viewMode === 'builder') {
+      player.setSteps([]);
+      builder.render();
+      ctx.setNarration('Tự thêm Thực thể ngoài, Tiến trình, Kho dữ liệu và nối Luồng dữ liệu, rồi bấm "Kiểm tra lỗi DFD".', 'Tự tạo DFD');
     } else {
       player.setSteps([]);
       renderErrors();

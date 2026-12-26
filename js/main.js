@@ -1,9 +1,10 @@
 /**
- * Application entry point: loads JSON datasets, registers all 13 Graph Theory & IS modules,
- * manages hash routing, shared toolbar/canvas/player controls, and inspector panels.
+ * Application entry point: loads JSON datasets, registers all 20 Graph Theory & IS modules,
+ * manages hash routing, Quick Input / Property Inspector, toolbar/canvas/player controls.
  */
 import { GraphCanvasEngine } from './core/canvas-engine.js';
 import { PlayerControls } from './core/player-controls.js';
+import { initGraphInput } from './core/graph-input.js';
 import { mount as mountRepresentation } from './modules/graph/representation.js';
 import { mount as mountPathAnalyzer } from './modules/graph/path-analyzer.js';
 import { mount as mountConnectivity } from './modules/graph/connectivity.js';
@@ -12,25 +13,39 @@ import { mount as mountShortestPath } from './modules/graph/shortest-path.js';
 import { mount as mountMst } from './modules/graph/mst.js';
 import { mount as mountEulerHamilton } from './modules/graph/euler-hamilton.js';
 import { mount as mountMaxFlow } from './modules/graph/max-flow.js';
+import { mount as mountTopoSort } from './modules/graph/topo-sort.js';
+import { mount as mountColoring } from './modules/graph/coloring.js';
+import { mount as mountArticulationBridges } from './modules/graph/articulation-bridges.js';
+import { mount as mountTreeSim } from './modules/graph/tree-sim.js';
 import { mount as mountIsPyramid } from './modules/is/is-pyramid.js';
 import { mount as mountSdlcSim } from './modules/is/sdlc-sim.js';
+import { mount as mountPertCpm } from './modules/is/pert-cpm.js';
 import { mount as mountDfdSim } from './modules/is/dfd-sim.js';
 import { mount as mountErdNorm } from './modules/is/erd-norm.js';
+import { mount as mountUmlSim } from './modules/is/uml-sim.js';
 import { mount as mountDecisionSim } from './modules/is/decision-sim.js';
+import { mount as mountErpCrmScm } from './modules/is/erp-crm-scm.js';
 
 const MODULES = [
   { id: 'representation', subject: 'graph', title: 'Biểu diễn đồ thị', en: 'Graph Representation', mount: mountRepresentation },
   { id: 'path-analyzer', subject: 'graph', title: 'Phân tích đường đi', en: 'Walk / Trail / Path / Cycle', mount: mountPathAnalyzer },
   { id: 'connectivity', subject: 'graph', title: 'Liên thông & SCC', en: 'Connectivity & Condensation', mount: mountConnectivity },
   { id: 'traversal', subject: 'graph', title: 'Duyệt BFS & DFS', en: 'Graph Traversal & Trace Table', mount: mountTraversal },
+  { id: 'topo-sort', subject: 'graph', title: 'Sắp xếp Tô-pô', en: 'Topological Sort — Kahn / DFS', mount: mountTopoSort },
   { id: 'shortest-path', subject: 'graph', title: 'Đường đi ngắn nhất', en: 'Shortest Path', mount: mountShortestPath },
   { id: 'mst', subject: 'graph', title: 'Cây khung nhỏ nhất', en: 'Minimum Spanning Tree', mount: mountMst },
+  { id: 'tree-sim', subject: 'graph', title: 'Cây & Mã hóa Prüfer', en: 'Tree Check · Prüfer · Traversals', mount: mountTreeSim },
+  { id: 'articulation-bridges', subject: 'graph', title: 'Đỉnh khớp & Cạnh cầu', en: 'Articulation Points & Bridges', mount: mountArticulationBridges },
+  { id: 'coloring', subject: 'graph', title: 'Tô màu đồ thị', en: 'Graph Coloring — Welsh-Powell', mount: mountColoring },
   { id: 'euler-hamilton', subject: 'graph', title: 'Euler, Hamilton & 2 phía', en: 'Euler, Hamilton & Bipartite', mount: mountEulerHamilton },
   { id: 'max-flow', subject: 'graph', title: 'Luồng cực đại', en: 'Max Flow — Ford-Fulkerson', mount: mountMaxFlow },
   { id: 'is-pyramid', subject: 'is', title: 'Phân cấp HTTT', en: 'TPS · MIS · DSS · ESS', mount: mountIsPyramid },
-  { id: 'sdlc-sim', subject: 'is', title: 'Vòng đời phát triển', en: 'SDLC Models', mount: mountSdlcSim },
-  { id: 'dfd-sim', subject: 'is', title: 'Sơ đồ luồng dữ liệu', en: 'Data Flow Diagram', mount: mountDfdSim },
-  { id: 'erd-norm', subject: 'is', title: 'ERD & Chuẩn hóa', en: 'ERD & 1NF → 3NF', mount: mountErdNorm },
+  { id: 'erp-crm-scm', subject: 'is', title: 'Hệ thống ERP · CRM · SCM', en: 'Integrated Enterprise Systems', mount: mountErpCrmScm },
+  { id: 'sdlc-sim', subject: 'is', title: 'Vòng đời SDLC & Gantt', en: 'SDLC Models & Schedule', mount: mountSdlcSim },
+  { id: 'pert-cpm', subject: 'is', title: 'Sơ đồ PERT / CPM', en: 'Critical Path Method', mount: mountPertCpm },
+  { id: 'dfd-sim', subject: 'is', title: 'Sơ đồ luồng dữ liệu', en: 'Data Flow Diagram & Validator', mount: mountDfdSim },
+  { id: 'erd-norm', subject: 'is', title: 'ERD, FD & Chuẩn hóa', en: 'ERD · Closure · 1NF → 3NF', mount: mountErdNorm },
+  { id: 'uml-sim', subject: 'is', title: 'Mô hình hóa UML', en: 'Use Case & Class Diagram', mount: mountUmlSim },
   { id: 'decision-sim', subject: 'is', title: 'Bảng & Cây quyết định', en: 'Decision Table & Tree', mount: mountDecisionSim },
 ];
 
@@ -39,9 +54,11 @@ const ui = {
   navGraph: $('nav-graph'), navIs: $('nav-is'), headerBadge: $('header-subject-badge'),
   headerTitle: $('header-module-title'), telemetry: $('header-telemetry'),
   statNodes: $('stat-nodes'), statEdges: $('stat-edges'), graphToolbar: $('graph-toolbar'),
-  moduleSlot: $('module-toolbar-slot'), canvas: $('sim-canvas'), canvasHint: $('canvas-hint'),
-  domStage: $('sim-dom-stage'), chkDirected: $('chk-directed'), chkWeighted: $('chk-weighted'),
-  presetSelect: $('select-preset'), btnPreset: $('btn-load-preset'), btnClear: $('btn-clear-graph'),
+  moduleSlot: $('module-toolbar-slot'), stageViewport: $('stage-viewport'),
+  canvas: $('sim-canvas'), canvasHint: $('canvas-hint'), domStage: $('sim-dom-stage'),
+  chkDirected: $('chk-directed'), chkWeighted: $('chk-weighted'), presetSelect: $('select-preset'),
+  btnPreset: $('btn-load-preset'), btnQuickInput: $('btn-quick-input'),
+  selectLayout: $('select-layout'), btnClear: $('btn-clear-graph'),
   narration: $('inspector-narration'), stepBadge: $('step-badge'), panelState: $('panel-state'),
   panelPseudo: $('panel-pseudocode'), pseudoBox: $('pseudocode-container'), panelTheory: $('panel-theory'),
   weightPop: $('weight-popover'), weightLabel: $('weight-popover-label'),
@@ -64,41 +81,35 @@ let editingEdgeId = null;
 let toastTimer = null;
 
 const appContext = {
-  canvas: canvasEngine,
-  player,
-  domStage: ui.domStage,
-  toolbarSlot: ui.moduleSlot,
+  canvas: canvasEngine, player, domStage: ui.domStage, toolbarSlot: ui.moduleSlot,
   get data() { return appData; },
-  setNarration(text, badge = '') {
-    ui.narration.textContent = text;
-    if (badge) ui.stepBadge.textContent = badge;
-  },
+  setNarration(text, badge = '') { ui.narration.textContent = text; if (badge) ui.stepBadge.textContent = badge; },
   setStateHtml(html) { ui.panelState.innerHTML = html; },
   setTheoryHtml(html) { ui.panelTheory.innerHTML = html; },
   renderTheory(info) {
     const pts = (info.keyPoints || []).map((p) => `<li>${p}</li>`).join('');
-    return `
-      <h3 class="text-sm font-semibold text-sky-300">${info.title}</h3>
-      <p>${info.summary}</p>
-      ${pts ? `<ul class="list-disc pl-4 space-y-1 text-slate-300 mt-1.5">${pts}</ul>` : ''}`;
+    return `<h3 class="text-sm font-semibold text-sky-300">${info.title}</h3><p>${info.summary}</p>${pts ? `<ul class="list-disc pl-4 space-y-1 text-slate-300 mt-1.5">${pts}</ul>` : ''}`;
   },
   setPseudocode(lines = []) {
-    ui.pseudoBox.innerHTML = lines
-      .map((l, i) => `<div class="pseudo-line" data-line="${i}"><span class="line-no">${i + 1}</span><span>${l}</span></div>`)
-      .join('');
+    ui.pseudoBox.innerHTML = lines.map((l, i) => `<div class="pseudo-line" data-line="${i}"><span class="line-no">${i + 1}</span><span>${l}</span></div>`).join('');
   },
   highlightPseudocodeLine(idx) {
-    ui.pseudoBox.querySelectorAll('.pseudo-line').forEach((el) => {
-      el.classList.toggle('active-line', Number(el.dataset.line) === idx);
-    });
+    ui.pseudoBox.querySelectorAll('.pseudo-line').forEach((el) => el.classList.toggle('active-line', Number(el.dataset.line) === idx));
   },
   showToast(msg) {
-    ui.toast.textContent = msg;
-    ui.toast.classList.remove('opacity-0');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => ui.toast.classList.add('opacity-0'), 2200);
+    ui.toast.textContent = msg; ui.toast.classList.remove('opacity-0');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => ui.toast.classList.add('opacity-0'), 2200);
   },
 };
+
+const graphInput = initGraphInput({
+  canvas: canvasEngine, player, stageViewport: ui.stageViewport,
+  showToast: (m) => appContext.showToast(m),
+  onGraphImported(gObj) {
+    userEditedGraph = true; ui.chkDirected.checked = Boolean(gObj.directed); ui.chkWeighted.checked = Boolean(gObj.weighted);
+    player.reset(); canvasEngine.setGraph(gObj, 'import');
+  },
+});
 
 function renderSidebar() {
   const mk = (m) => `
@@ -141,6 +152,7 @@ function navigateTo(moduleId) {
   hideWeightPopover();
 
   const isGraph = meta.subject === 'graph';
+  graphInput.setGraphMode(isGraph);
   ui.headerBadge.textContent = isGraph ? 'Lý thuyết đồ thị' : 'Hệ thống thông tin';
   ui.headerBadge.className = isGraph
     ? 'text-xs font-medium px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25 shrink-0'
@@ -183,7 +195,6 @@ function showWeightPopover(edge, x, y) {
 }
 
 function hideWeightPopover() { editingEdgeId = null; ui.weightPop.classList.add('hidden'); }
-
 function closeDrawers() {
   ui.sidebar.classList.add('-translate-x-full');
   ui.backdrop.classList.add('hidden');
@@ -199,12 +210,18 @@ function bindEvents() {
   ui.chkDirected.addEventListener('change', (e) => { userEditedGraph = true; canvasEngine.setDirected(e.target.checked); });
   ui.chkWeighted.addEventListener('change', (e) => { userEditedGraph = true; canvasEngine.setWeighted(e.target.checked); });
   ui.btnPreset.addEventListener('click', () => loadPreset(ui.presetSelect.value));
+  ui.btnQuickInput?.addEventListener('click', () => graphInput.openModal('edge-list'));
+  ui.selectLayout?.addEventListener('change', (e) => {
+    if (e.target.value) { graphInput.autoLayout(e.target.value); e.target.value = ''; }
+  });
   ui.btnClear.addEventListener('click', () => { userEditedGraph = true; canvasEngine.clear(); appContext.showToast('Đã xóa sạch đồ thị'); });
 
   canvasEngine.onChange((g, reason) => {
     ui.statNodes.textContent = g.nodes.length;
     ui.statEdges.textContent = g.edges.length;
-    if (['add-node', 'add-edge', 'edit-weight', 'delete-node', 'delete-edge'].includes(reason)) userEditedGraph = true;
+    if (['add-node', 'add-edge', 'edit-node', 'edit-edge', 'edit-weight', 'delete-node', 'delete-edge', 'import'].includes(reason)) {
+      userEditedGraph = true;
+    }
   });
   canvasEngine.onRequestWeightEdit((edge, x, y) => showWeightPopover(edge, x, y));
 
@@ -245,8 +262,8 @@ function bindEvents() {
 
   window.addEventListener('keydown', (e) => {
     const tag = document.activeElement?.tagName;
-    if (e.key === 'Escape') hideWeightPopover();
-    if ((e.key === 'Delete' || e.key === 'Backspace') && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+    if (e.key === 'Escape') { hideWeightPopover(); graphInput.closeModal(); }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
       if (canvasEngine.deleteSelected()) appContext.showToast('Đã xóa đối tượng đang chọn');
     }
   });

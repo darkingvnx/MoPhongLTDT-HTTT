@@ -151,6 +151,8 @@ export function mount(ctx) {
   }
 
   function renderToolbar(g) {
+    if (g.startNodeId && g.nodes.some((n) => n.id === g.startNodeId)) srcId = g.startNodeId;
+    if (g.endNodeId && g.nodes.some((n) => n.id === g.endNodeId)) sinkId = g.endNodeId;
     if (!g.nodes.some((n) => n.id === srcId)) srcId = g.nodes[0]?.id || null;
     if (!g.nodes.some((n) => n.id === sinkId)) sinkId = g.nodes[g.nodes.length - 1]?.id || null;
     const mkOpts = (sel) => g.nodes.map((n) => `<option value="${n.id}" ${n.id === sel ? 'selected' : ''}>${n.label}</option>`).join('');
