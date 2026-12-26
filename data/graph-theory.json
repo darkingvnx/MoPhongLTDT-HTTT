@@ -1,5 +1,98 @@
 {
   "presets": {
+    "ch2-graph-10": {
+      "name": "Đồ thị mẫu 10 đỉnh (Bài 2.1, 2.2 & BFS 2.5)",
+      "directed": false,
+      "weighted": true,
+      "nodes": [
+        { "id": "1",  "label": "1",  "rx": 0.12, "ry": 0.34 },
+        { "id": "2",  "label": "2",  "rx": 0.30, "ry": 0.18 },
+        { "id": "3",  "label": "3",  "rx": 0.24, "ry": 0.66 },
+        { "id": "4",  "label": "4",  "rx": 0.42, "ry": 0.84 },
+        { "id": "5",  "label": "5",  "rx": 0.52, "ry": 0.16 },
+        { "id": "6",  "label": "6",  "rx": 0.48, "ry": 0.48 },
+        { "id": "7",  "label": "7",  "rx": 0.68, "ry": 0.78 },
+        { "id": "8",  "label": "8",  "rx": 0.74, "ry": 0.18 },
+        { "id": "9",  "label": "9",  "rx": 0.72, "ry": 0.48 },
+        { "id": "10", "label": "10", "rx": 0.89, "ry": 0.62 }
+      ],
+      "edges": [
+        { "id": "g1",  "from": "1", "to": "2",  "weight": 4 },
+        { "id": "g2",  "from": "1", "to": "3",  "weight": 3 },
+        { "id": "g3",  "from": "2", "to": "5",  "weight": 5 },
+        { "id": "g4",  "from": "2", "to": "6",  "weight": 2 },
+        { "id": "g5",  "from": "3", "to": "4",  "weight": 6 },
+        { "id": "g6",  "from": "3", "to": "6",  "weight": 4 },
+        { "id": "g7",  "from": "4", "to": "7",  "weight": 3 },
+        { "id": "g8",  "from": "5", "to": "8",  "weight": 2 },
+        { "id": "g9",  "from": "5", "to": "9",  "weight": 4 },
+        { "id": "g10", "from": "6", "to": "9",  "weight": 3 },
+        { "id": "g11", "from": "6", "to": "7",  "weight": 5 },
+        { "id": "g12", "from": "7", "to": "10", "weight": 6 },
+        { "id": "g13", "from": "8", "to": "9",  "weight": 1 },
+        { "id": "g14", "from": "9", "to": "10", "weight": 5 }
+      ]
+    },
+    "disconnected-10": {
+      "name": "Đồ thị vô hướng 3 TPLT (Bài 2.3 — 10 đỉnh)",
+      "directed": false,
+      "weighted": false,
+      "nodes": [
+        { "id": "1",  "label": "1",  "rx": 0.14, "ry": 0.24 },
+        { "id": "2",  "label": "2",  "rx": 0.30, "ry": 0.18 },
+        { "id": "3",  "label": "3",  "rx": 0.16, "ry": 0.56 },
+        { "id": "4",  "label": "4",  "rx": 0.32, "ry": 0.52 },
+        { "id": "5",  "label": "5",  "rx": 0.52, "ry": 0.22 },
+        { "id": "6",  "label": "6",  "rx": 0.68, "ry": 0.24 },
+        { "id": "7",  "label": "7",  "rx": 0.58, "ry": 0.52 },
+        { "id": "8",  "label": "8",  "rx": 0.44, "ry": 0.80 },
+        { "id": "9",  "label": "9",  "rx": 0.68, "ry": 0.80 },
+        { "id": "10", "label": "10", "rx": 0.86, "ry": 0.62 }
+      ],
+      "edges": [
+        { "id": "c1", "from": "1", "to": "2",  "weight": 1 },
+        { "id": "c2", "from": "1", "to": "3",  "weight": 1 },
+        { "id": "c3", "from": "2", "to": "4",  "weight": 1 },
+        { "id": "c4", "from": "3", "to": "4",  "weight": 1 },
+        { "id": "c5", "from": "5", "to": "6",  "weight": 1 },
+        { "id": "c6", "from": "6", "to": "7",  "weight": 1 },
+        { "id": "c7", "from": "5", "to": "7",  "weight": 1 },
+        { "id": "c8", "from": "8", "to": "9",  "weight": 1 },
+        { "id": "c9", "from": "9", "to": "10", "weight": 1 }
+      ]
+    },
+    "directed-scc-10": {
+      "name": "Đồ thị có hướng SCC & Thu gọn (Bài 2.4 — 10 đỉnh)",
+      "directed": true,
+      "weighted": false,
+      "nodes": [
+        { "id": "1",  "label": "1",  "rx": 0.12, "ry": 0.26 },
+        { "id": "2",  "label": "2",  "rx": 0.28, "ry": 0.16 },
+        { "id": "3",  "label": "3",  "rx": 0.24, "ry": 0.46 },
+        { "id": "4",  "label": "4",  "rx": 0.46, "ry": 0.22 },
+        { "id": "5",  "label": "5",  "rx": 0.62, "ry": 0.18 },
+        { "id": "6",  "label": "6",  "rx": 0.56, "ry": 0.46 },
+        { "id": "7",  "label": "7",  "rx": 0.36, "ry": 0.78 },
+        { "id": "8",  "label": "8",  "rx": 0.56, "ry": 0.78 },
+        { "id": "9",  "label": "9",  "rx": 0.84, "ry": 0.26 },
+        { "id": "10", "label": "10", "rx": 0.84, "ry": 0.68 }
+      ],
+      "edges": [
+        { "id": "s1",  "from": "1", "to": "2",  "weight": 1 },
+        { "id": "s2",  "from": "2", "to": "3",  "weight": 1 },
+        { "id": "s3",  "from": "3", "to": "1",  "weight": 1 },
+        { "id": "s4",  "from": "3", "to": "4",  "weight": 1 },
+        { "id": "s5",  "from": "4", "to": "5",  "weight": 1 },
+        { "id": "s6",  "from": "5", "to": "6",  "weight": 1 },
+        { "id": "s7",  "from": "6", "to": "4",  "weight": 1 },
+        { "id": "s8",  "from": "3", "to": "7",  "weight": 1 },
+        { "id": "s9",  "from": "7", "to": "8",  "weight": 1 },
+        { "id": "s10", "from": "8", "to": "7",  "weight": 1 },
+        { "id": "s11", "from": "6", "to": "9",  "weight": 1 },
+        { "id": "s12", "from": "6", "to": "10", "weight": 1 },
+        { "id": "s13", "from": "8", "to": "10", "weight": 1 }
+      ]
+    },
     "basic": {
       "name": "Đồ thị vô hướng cơ bản (6 đỉnh)",
       "directed": false,
@@ -152,16 +245,61 @@
         "        Matrix[v][u] = Matrix[u][v]",
         "        AdjList[v].append((u, w))"
       ],
-      "defaultPreset": "basic",
-      "presets": ["basic", "weighted-dag", "bipartite"]
+      "defaultPreset": "basic"
+    },
+    "path-analyzer": {
+      "title": "Phân tích đường đi & Trọng số (Walk / Trail / Path / Cycle)",
+      "summary": "Với dãy đỉnh P = (v₀, v₁, ..., vₖ) trên đồ thị G, ta kiểm tra liên tiếp từng cặp (vᵢ, vᵢ₊₁) có tồn tại cạnh nối hay không, tính độ dài ℓ(P) = k, tổng trọng số w(P) và phân loại dựa trên tính đóng (v₀ = vₖ), lặp cạnh và lặp đỉnh.",
+      "keyPoints": [
+        "Đường đi (Walk): Dãy đỉnh liên tiếp bất kỳ có cạnh nối, được phép lặp đỉnh và lặp cạnh.",
+        "Đường đi cạnh đơn (Trail): Walk không lặp cạnh nào (vẫn có thể lặp đỉnh).",
+        "Đường đi đơn (Path): Walk không lặp đỉnh nào (tự động không lặp cạnh).",
+        "Chu trình (Closed Walk / Circuit): Đường đi đóng (v₀ = vₖ); là Circuit nếu không lặp cạnh; là Chu trình đơn (Simple Cycle) nếu không lặp cạnh và không lặp đỉnh trung gian."
+      ],
+      "pseudocode": [
+        "Đọc dãy đỉnh P = [v₀, v₁, ..., vₖ]; length = 0; weight = 0",
+        "for i = 0 đến k - 1:",
+        "    Tìm cạnh e nối (vᵢ, vᵢ₊₁) trên đồ thị",
+        "    if không tồn tại e → Báo KHÔNG HỢP LỆ và dừng",
+        "    length += 1; weight += w(e); ghi nhận đỉnh lặp & cạnh lặp",
+        "Phân loại P: Walk / Trail / Path / Closed Walk / Circuit / Simple Cycle"
+      ],
+      "defaultPreset": "ch2-graph-10"
+    },
+    "connectivity": {
+      "title": "Liên thông, SCC & Đồ thị thu gọn (Connectivity & Condensation)",
+      "summary": "Tính liên thông đánh giá khả năng đi lại giữa các cặp đỉnh. Trên đồ thị vô hướng, ta phân rã thành k Thành phần liên thông (Connected Components) và cần thêm ít nhất k - 1 cạnh để nối toàn mạng. Trên đồ thị có hướng, thuật toán Tarjan tìm các Thành phần liên thông mạnh (SCC) và gộp mỗi SCC thành siêu đỉnh để tạo Sơ đồ thu gọn (Condensation DAG).",
+      "keyPoints": [
+        "Đồ thị vô hướng có k thành phần liên thông cần tối thiểu (k - 1) cạnh mới để trở thành liên thông.",
+        "Liên thông mạnh (Strongly Connected): Mọi cặp (u, v) đều đi được từ u → v và v → u (đúng 1 SCC).",
+        "Liên thông yếu (Weakly Connected): Không liên thông mạnh nhưng đồ thị vô hướng nền (khi bỏ hướng cung) liên thông.",
+        "Đồ thị thu gọn (Condensation Graph) luôn là đồ thị có hướng không chu trình (DAG)."
+      ],
+      "pseudocodeUndirected": [
+        "Visited = {}; Components = []",
+        "for mỗi đỉnh u thuộc V:",
+        "    if u ∉ Visited:",
+        "        Chạy BFS/DFS từ u → thu được thành phần Cᵢ",
+        "        Thêm Cᵢ vào Components",
+        "Số cạnh tối thiểu cần thêm = max(0, |Components| - 1)"
+      ],
+      "pseudocodeTarjan": [
+        "Khởi tạo num[*] = 0, low[*] = 0, Stack = [], SCCs = []",
+        "function TarjanDFS(u):",
+        "    num[u] = low[u] = ++timer; Stack.push(u); onStack[u] = true",
+        "    for mỗi cung u → v: cập nhật low[u] từ low[v] hoặc num[v]",
+        "    if low[u] == num[u]: pop Stack đến u → chốt 1 SCC mới",
+        "Tạo Đồ thị thu gọn (Condensation) & kiểm tra Liên thông mạnh/yếu"
+      ],
+      "defaultPreset": "disconnected-10"
     },
     "traversal": {
       "title": "Duyệt đồ thị BFS & DFS (Graph Traversal)",
-      "summary": "Duyệt đồ thị giúp thăm toàn bộ các đỉnh liên thông từ đỉnh nguồn s. BFS (Breadth-First Search) dùng Hàng đợi (Queue — FIFO) để loang theo từng mức và tìm đường đi ít cạnh nhất; DFS (Depth-First Search) dùng Ngăn xếp (Stack — LIFO) hoặc đệ quy để đi sâu hết nhánh rồi quay lui (Backtracking).",
+      "summary": "Duyệt đồ thị giúp thăm toàn bộ các đỉnh liên thông từ đỉnh nguồn s. BFS (Breadth-First Search) dùng Hàng đợi (Queue — FIFO) để loang theo từng mức kèm Bảng truy vết (Trace Table); DFS (Depth-First Search) dùng Ngăn xếp (Stack — LIFO) để đi sâu hết nhánh rồi quay lui (Backtracking).",
       "keyPoints": [
         "Độ phức tạp thời gian của cả BFS và DFS là O(|V| + |E|) khi dùng Danh sách kề.",
-        "BFS ứng dụng tìm đường đi ngắn nhất không trọng số, kiểm tra đồ thị 2 phía.",
-        "DFS ứng dụng phát hiện chu trình, sắp xếp Topo (Topological Sort), tìm thành phần liên thông mạnh."
+        "Bảng truy vết BFS ghi lại từng bước lấy đỉnh khỏi Queue, các đỉnh mới thăm và trạng thái Queue sau xử lý.",
+        "DFS ứng dụng phát hiện chu trình, sắp xếp Topo (Topological Sort) và tìm SCC (Tarjan)."
       ],
       "pseudocodeBfs": [
         "Queue Q = [start]; Visited = {start}",
@@ -179,8 +317,7 @@
         "        Visited.add(u)",
         "        for mỗi đỉnh kề v của u: if v ∉ Visited → S.push(v)"
       ],
-      "defaultPreset": "basic",
-      "presets": ["basic", "weighted-dag", "bipartite"]
+      "defaultPreset": "ch2-graph-10"
     },
     "shortest-path": {
       "title": "Đường đi ngắn nhất (Shortest Path)",
@@ -214,8 +351,7 @@
         "            if D[i][k] + D[k][j] < D[i][j]:",
         "                D[i][j] = D[i][k] + D[k][j]"
       ],
-      "defaultPreset": "weighted-dag",
-      "presets": ["weighted-dag", "negative-edge", "basic"]
+      "defaultPreset": "weighted-dag"
     },
     "mst": {
       "title": "Cây khung nhỏ nhất (Minimum Spanning Tree)",
@@ -240,8 +376,7 @@
         "        Union(u, v); thêm (u, v) vào MST",
         "    else: Loại bỏ cạnh (tạo chu trình!)"
       ],
-      "defaultPreset": "basic",
-      "presets": ["basic", "euler-cycle"]
+      "defaultPreset": "basic"
     },
     "euler-hamilton": {
       "title": "Euler, Hamilton & Đồ thị 2 phía",
@@ -276,8 +411,7 @@
         "            if Color[v] == null → tô màu ngược u, Q.enqueue(v)",
         "            else if Color[v] == Color[u] → Xung đột! Không phải 2 phía"
       ],
-      "defaultPreset": "euler-cycle",
-      "presets": ["euler-cycle", "bipartite", "basic"]
+      "defaultPreset": "euler-cycle"
     },
     "max-flow": {
       "title": "Luồng cực đại (Max Flow — Ford-Fulkerson / Edmonds-Karp)",
@@ -296,8 +430,7 @@
         "    MaxFlow += Δ",
         "Kết thúc: Không còn đường tăng luồng → trả về MaxFlow"
       ],
-      "defaultPreset": "flow-network",
-      "presets": ["flow-network", "weighted-dag"]
+      "defaultPreset": "flow-network"
     }
   }
 }

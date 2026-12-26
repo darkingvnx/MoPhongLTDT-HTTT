@@ -1,31 +1,31 @@
 /**
  * Shared HTML5 Canvas Engine for interactive graph editing and step-by-step visualization.
- * Supports vertex drag-and-drop, edge drawing (drag or click-click), curved opposite edges,
- * directed/undirected rendering, weights, node badges, and semantic state highlighting.
+ * Supports vertex drag-and-drop, edge drawing, curved directed edges, component palettes,
+ * dashed overlay edges (suggested bridges / invalid jumps), weights, and state badges.
  */
 const R = 22;
 const NODE_STYLES = {
-  default: ['#162030', '#64748b', '#e2e8f0', null],
-  active: ['#451a03', '#f59e0b', '#fef3c7', 'rgba(245,158,11,0.38)'],
-  visited: ['#064e3b', '#34d399', '#d1fae5', 'rgba(52,211,153,0.28)'],
-  frontier: ['#0c4a6e', '#38bdf8', '#e0f2fe', 'rgba(56,189,248,0.32)'],
-  rejected: ['#4c0519', '#fb7185', '#ffe4e6', 'rgba(251,113,133,0.32)'],
-  highlight: ['#312e81', '#818cf8', '#e0e7ff', 'rgba(129,140,248,0.32)'],
-  groupA: ['#0c4a6e', '#38bdf8', '#e0f2fe', null],
-  groupB: ['#4c1d95', '#c084fc', '#f3e8ff', null],
+  default: ['#162030', '#64748b', '#e2e8f0', null], active: ['#451a03', '#f59e0b', '#fef3c7', 'rgba(245,158,11,0.38)'],
+  visited: ['#064e3b', '#34d399', '#d1fae5', 'rgba(52,211,153,0.28)'], frontier: ['#0c4a6e', '#38bdf8', '#e0f2fe', 'rgba(56,189,248,0.32)'],
+  rejected: ['#4c0519', '#fb7185', '#ffe4e6', 'rgba(251,113,133,0.32)'], highlight: ['#312e81', '#818cf8', '#e0e7ff', 'rgba(129,140,248,0.32)'],
+  groupA: ['#0c4a6e', '#38bdf8', '#e0f2fe', null], groupB: ['#4c1d95', '#c084fc', '#f3e8ff', null],
+  comp0: ['#0c4a6e', '#38bdf8', '#e0f2fe', 'rgba(56,189,248,0.22)'], comp1: ['#064e3b', '#34d399', '#d1fae5', 'rgba(52,211,153,0.22)'],
+  comp2: ['#451a03', '#fbbf24', '#fef3c7', 'rgba(251,191,36,0.22)'], comp3: ['#4c1d95', '#c084fc', '#f3e8ff', 'rgba(192,132,252,0.22)'],
+  comp4: ['#4c0519', '#fb7185', '#ffe4e6', 'rgba(251,113,133,0.22)'], comp5: ['#134e4a', '#2dd4bf', '#ccfbf1', 'rgba(45,212,191,0.22)'],
 };
 const EDGE_STYLES = {
-  default: ['#475569', 2, '#111827', '#cbd5e1'],
-  active: ['#f59e0b', 3.2, '#451a03', '#fde68a'],
-  accepted: ['#34d399', 3.2, '#064e3b', '#a7f3d0'],
-  rejected: ['#fb7185', 2.6, '#4c0519', '#fecdd3'],
-  highlight: ['#38bdf8', 3, '#0c4a6e', '#bae6fd'],
+  default: ['#475569', 2, '#111827', '#cbd5e1'], active: ['#f59e0b', 3.2, '#451a03', '#fde68a'],
+  accepted: ['#34d399', 3.2, '#064e3b', '#a7f3d0'], rejected: ['#fb7185', 2.6, '#4c0519', '#fecdd3'],
+  highlight: ['#38bdf8', 3, '#0c4a6e', '#bae6fd'], comp0: ['#38bdf8', 2.6, '#0c4a6e', '#bae6fd'],
+  comp1: ['#34d399', 2.6, '#064e3b', '#a7f3d0'], comp2: ['#fbbf24', 2.6, '#451a03', '#fde68a'],
+  comp3: ['#c084fc', 2.6, '#4c1d95', '#f3e8ff'], comp4: ['#fb7185', 2.6, '#4c0519', '#fecdd3'],
+  comp5: ['#2dd4bf', 2.6, '#134e4a', '#ccfbf1'],
 };
 
 export class GraphCanvasEngine {
   constructor(canvas) {
     Object.assign(this, {
-      canvas, ctx: canvas.getContext('2d'), nodes: [], edges: [],
+      canvas, ctx: canvas.getContext('2d'), nodes: [], edges: [], overlayEdges: [],
       directed: false, weighted: true, mode: 'select', editable: true,
       selected: null, hovered: null, draggingNode: null, dragOffset: { x: 0, y: 0 },
       edgeDraft: null, pendingEdgeFrom: null, width: 800, height: 500,
@@ -45,6 +45,7 @@ export class GraphCanvasEngine {
   _emit(reason = 'update') { const snap = this.getGraph(); this._changeListeners.forEach((fn) => fn(snap, reason)); }
   setMode(mode) { this.mode = mode; this.edgeDraft = this.pendingEdgeFrom = null; this._updateCursor(); this.render(); }
   setWeighted(flag) { this.weighted = Boolean(flag); this.render(); this._emit('weighted'); }
+  setOverlayEdges(list = []) { this.overlayEdges = Array.isArray(list) ? list : []; this.render(); }
   setDirected(flag) {
     this.directed = Boolean(flag);
     if (!this.directed) {
@@ -74,16 +75,17 @@ export class GraphCanvasEngine {
       id: e.id ?? `e${i + 1}`, from: e.from, to: e.to, weight: e.weight ?? 1, state: e.state || 'default', labelOverride: e.labelOverride ?? null,
     }));
     this._nodeSeq = this.nodes.length; this._edgeSeq = this.edges.length + 1;
-    this.selected = this.pendingEdgeFrom = this.edgeDraft = null;
+    this.selected = this.pendingEdgeFrom = this.edgeDraft = null; this.overlayEdges = [];
     this.render(); this._emit('load');
   }
   clear() {
-    this.nodes = []; this.edges = []; this.selected = this.pendingEdgeFrom = null;
+    this.nodes = []; this.edges = []; this.overlayEdges = []; this.selected = this.pendingEdgeFrom = null;
     this._nodeSeq = 0; this._edgeSeq = 1; this.render(); this._emit('clear');
   }
   resetVisualStates() {
     this.nodes.forEach((n) => { n.state = 'default'; n.badge = null; });
     this.edges.forEach((e) => { e.state = 'default'; e.labelOverride = null; });
+    this.overlayEdges = [];
     this.render();
   }
   setNodeState(id, state, badge = undefined) {
@@ -94,7 +96,6 @@ export class GraphCanvasEngine {
     const e = this.edges.find((item) => item.id === id);
     if (e) { e.state = state; if (labelOverride !== undefined) e.labelOverride = labelOverride; this.render(); }
   }
-
   addNode(x, y) {
     const used = new Set(this.nodes.map((n) => n.label));
     let label = [...Array(26)].map((_, i) => String.fromCharCode(65 + i)).find((c) => !used.has(c));
@@ -107,7 +108,6 @@ export class GraphCanvasEngine {
     this.render(); this._emit('add-node');
     return node;
   }
-
   addEdge(fromId, toId, weight = 1) {
     if (fromId === toId) return null;
     const exists = this.edges.find((e) => this.directed
@@ -119,30 +119,25 @@ export class GraphCanvasEngine {
     this.render(); this._emit('add-edge');
     return edge;
   }
-
   updateEdgeWeight(id, weight) {
     const e = this.edges.find((item) => item.id === id);
     if (e) { e.weight = Number(weight); this.render(); this._emit('edit-weight'); }
   }
-
   deleteSelected() {
     if (!this.selected || !this.editable) return false;
     const { type, id } = this.selected; this.selected = null;
     type === 'node' ? this.removeNode(id) : this.removeEdge(id);
     return true;
   }
-
   removeNode(id) {
     this.nodes = this.nodes.filter((n) => n.id !== id);
     this.edges = this.edges.filter((e) => e.from !== id && e.to !== id);
     this.render(); this._emit('delete-node');
   }
-
   removeEdge(id) { this.edges = this.edges.filter((e) => e.id !== id); this.render(); this._emit('delete-edge'); }
   _clamp(v, min, max) { return Math.max(min, Math.min(Math.max(min, max), v)); }
   _pos(e) { const r = this.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   _hitNode(x, y) { return [...this.nodes].reverse().find((n) => Math.hypot(x - n.x, y - n.y) <= R + 4) || null; }
-
   _edgeGeom(edge) {
     const a = this.nodes.find((n) => n.id === edge.from), b = this.nodes.find((n) => n.id === edge.to);
     if (!a || !b) return null;
@@ -151,7 +146,6 @@ export class GraphCanvasEngine {
     const cx = (a.x + b.x) / 2 + (-dy / dist) * off, cy = (a.y + b.y) / 2 + (dx / dist) * off;
     return { a, b, cx, cy, mx: 0.25 * a.x + 0.5 * cx + 0.25 * b.x, my: 0.25 * a.y + 0.5 * cy + 0.25 * b.y };
   }
-
   _hitEdge(x, y) {
     for (let i = this.edges.length - 1; i >= 0; i--) {
       const e = this.edges[i], g = this._edgeGeom(e);
@@ -165,7 +159,6 @@ export class GraphCanvasEngine {
     }
     return null;
   }
-
   _onDown(e) {
     if (!this.editable || e.button !== 0) return;
     const p = this._pos(e), node = this._hitNode(p.x, p.y);
@@ -192,7 +185,6 @@ export class GraphCanvasEngine {
     this.selected = he ? { type: 'edge', id: he.edge.id } : null;
     this.render();
   }
-
   _onMove(e) {
     const p = this._pos(e);
     if (this.draggingNode) {
@@ -206,7 +198,6 @@ export class GraphCanvasEngine {
     this.hovered = node ? { type: 'node', id: node.id } : he ? { type: 'edge', id: he.edge.id } : null;
     if (prev !== (this.hovered ? `${this.hovered.type}:${this.hovered.id}` : '')) { this._updateCursor(); this.render(); this._hoverListeners.forEach((fn) => fn(this.hovered)); }
   }
-
   _onUp(e) {
     if (this.draggingNode) { this.draggingNode = null; this._updateCursor(); this._emit('move-node'); return; }
     if (!this.edgeDraft) return;
@@ -217,7 +208,6 @@ export class GraphCanvasEngine {
     } else this.pendingEdgeFrom = target?.id === this.edgeDraft.fromNode.id ? target : null;
     this.edgeDraft = null; this.render();
   }
-
   _onDblClick(e) {
     if (!this.editable) return;
     const p = this._pos(e);
@@ -226,18 +216,17 @@ export class GraphCanvasEngine {
     if (he && this.weighted && this._weightEditListener) return this._weightEditListener(he.edge, he.geom.mx, he.geom.my);
     if (this.mode === 'select') this.addNode(p.x, p.y);
   }
-
   _updateCursor() {
     this.canvas.style.cursor = this.draggingNode ? 'grabbing'
       : (this.mode === 'add-node' || this.mode === 'add-edge') ? 'crosshair'
       : this.mode === 'delete' ? (this.hovered ? 'pointer' : 'not-allowed')
       : this.hovered?.type === 'node' ? 'grab' : this.hovered?.type === 'edge' ? 'pointer' : 'default';
   }
-
   render() {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
     for (const edge of this.edges) this._drawEdge(ctx, edge);
+    for (const ov of this.overlayEdges) this._drawOverlayEdge(ctx, ov);
     if (this.edgeDraft) {
       ctx.save(); ctx.beginPath(); ctx.setLineDash([6, 5]);
       ctx.moveTo(this.edgeDraft.fromNode.x, this.edgeDraft.fromNode.y); ctx.lineTo(this.edgeDraft.x, this.edgeDraft.y);
@@ -245,7 +234,21 @@ export class GraphCanvasEngine {
     }
     for (const node of this.nodes) this._drawNode(ctx, node);
   }
-
+  _drawOverlayEdge(ctx, ov) {
+    const a = this.nodes.find((n) => n.id === ov.from), b = this.nodes.find((n) => n.id === ov.to);
+    if (!a || !b) return;
+    const color = ov.color || '#34d399';
+    ctx.save(); ctx.beginPath(); ctx.setLineDash([8, 6]); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = 2.8; ctx.stroke(); ctx.setLineDash([]);
+    if (ov.label) {
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      ctx.font = '600 10px "JetBrains Mono", monospace'; const w = Math.max(30, ctx.measureText(ov.label).width + 12);
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = color; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(mx - w / 2, my - 10, w, 20, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ov.label, mx, my + 0.5);
+    }
+    ctx.restore();
+  }
   _drawEdge(ctx, edge) {
     const g = this._edgeGeom(edge); if (!g) return;
     const [stroke, width, labelBg, labelText] = EDGE_STYLES[edge.state] || EDGE_STYLES.default;
@@ -270,7 +273,6 @@ export class GraphCanvasEngine {
     }
     ctx.restore();
   }
-
   _drawNode(ctx, node) {
     const [fill, stroke, text, glow] = NODE_STYLES[node.state] || NODE_STYLES.default;
     const sel = this.selected?.type === 'node' && this.selected.id === node.id;
@@ -294,6 +296,5 @@ export class GraphCanvasEngine {
     }
     ctx.restore();
   }
-
   destroy() { this._ro.disconnect(); }
 }

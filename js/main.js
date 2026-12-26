@@ -1,10 +1,12 @@
 /**
- * Application entry point: loads JSON datasets, registers all 11 Graph Theory & IS modules,
+ * Application entry point: loads JSON datasets, registers all 13 Graph Theory & IS modules,
  * manages hash routing, shared toolbar/canvas/player controls, and inspector panels.
  */
 import { GraphCanvasEngine } from './core/canvas-engine.js';
 import { PlayerControls } from './core/player-controls.js';
 import { mount as mountRepresentation } from './modules/graph/representation.js';
+import { mount as mountPathAnalyzer } from './modules/graph/path-analyzer.js';
+import { mount as mountConnectivity } from './modules/graph/connectivity.js';
 import { mount as mountTraversal } from './modules/graph/traversal.js';
 import { mount as mountShortestPath } from './modules/graph/shortest-path.js';
 import { mount as mountMst } from './modules/graph/mst.js';
@@ -18,7 +20,9 @@ import { mount as mountDecisionSim } from './modules/is/decision-sim.js';
 
 const MODULES = [
   { id: 'representation', subject: 'graph', title: 'Biểu diễn đồ thị', en: 'Graph Representation', mount: mountRepresentation },
-  { id: 'traversal', subject: 'graph', title: 'Duyệt BFS & DFS', en: 'Graph Traversal', mount: mountTraversal },
+  { id: 'path-analyzer', subject: 'graph', title: 'Phân tích đường đi', en: 'Walk / Trail / Path / Cycle', mount: mountPathAnalyzer },
+  { id: 'connectivity', subject: 'graph', title: 'Liên thông & SCC', en: 'Connectivity & Condensation', mount: mountConnectivity },
+  { id: 'traversal', subject: 'graph', title: 'Duyệt BFS & DFS', en: 'Graph Traversal & Trace Table', mount: mountTraversal },
   { id: 'shortest-path', subject: 'graph', title: 'Đường đi ngắn nhất', en: 'Shortest Path', mount: mountShortestPath },
   { id: 'mst', subject: 'graph', title: 'Cây khung nhỏ nhất', en: 'Minimum Spanning Tree', mount: mountMst },
   { id: 'euler-hamilton', subject: 'graph', title: 'Euler, Hamilton & 2 phía', en: 'Euler, Hamilton & Bipartite', mount: mountEulerHamilton },
